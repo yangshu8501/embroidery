@@ -1,0 +1,2 @@
+
+${AnsiColor.YELLOW}:: "愿世间永无bug" Running Spring Boot ${spring-boot.version}
