@@ -12,10 +12,10 @@
       </el-carousel-item>
     </el-carousel>
 
-    <!-- 非遗文化展示 -->
+    <!-- 刺绣文化展示 -->
     <div class="section heritage-section">
       <div class="section-header">
-        <h2>非遗文化</h2>
+        <h2>刺绣文化</h2>
         <el-button type="text" @click="$router.push('/heritage')">查看更多</el-button>
       </div>
       <el-row :gutter="20">
@@ -45,14 +45,14 @@ export default {
     return {
       banners: [
         {
-          title: '非遗文化产品',
+          title: '刺绣文化产品',
           description: '探索中华文化的瑰宝',
           image: '/images/banner1.jpg',
           link: '/product'
         },
         {
           title: '文化体验活动',
-          description: '参与非遗文化体验',
+          description: '参与刺绣文化体验',
           image: '/images/banner2.jpg',
           link: '/events'
         },
@@ -63,10 +63,10 @@ export default {
           link: '/community'
         }
       ],
-      heritageList: [],
-      events: [],
-      posts: [],
-      hotTopics: []
+      heritageList: [],//刺绣列表
+      events: [],//活动列表
+      posts: [],//帖子列表
+      hotTopics: []//热门话题列表
     }
   },
   created() {
@@ -75,19 +75,53 @@ export default {
     this.loadHotTopics()
   },
   methods: {
+    // 加载刺绣文化列表
     async loadHeritageList() {
       try {
+         this.$message('加载刺绣文化中...')
         const response = await this.$http.get('/home', {
           params: { limit: 4 }
         })
-        console.log("--------");
-        console.log(response.data.data);
-        
-        this.heritageList = response.data.data.items
+        console.log("刺绣列表返回数据：", response.data.data);
+        this.heritageList = response.data.data?.items || []
+        this.$message.closeAll()
       } catch (error) {
-        this.$message.error('加载非遗文化列表失败')
+        // this.$message.closeAll()
+        this.$message.error('加载刺绣文化列表失败')
       }
     },
+    // 加载帖子列表
+    async loadPosts() {
+      try {
+         this.$message('加载帖子中...') 
+        const response = await this.$http.get('/community/posts', {
+          params: { page: 1, size: 10 }
+        })
+        console.log('帖子接口返回的数据：', response.data)
+        this.posts = response.data.data?.list || []
+        this.$message.closeAll()
+      } catch (error) {
+        console.error('加载帖子失败原因：', error)
+        // this.$message.closeAll()
+        this.$message.error('加载帖子列表失败，请稍后重试')
+      }
+    },
+
+    // 加载热门话题
+    async loadHotTopics() {
+      try {
+         this.$message('加载热门话题中...')
+        const response = await this.$http.get('/community/hot-topics')
+        console.log('热门话题接口返回的数据：', response.data)
+        this.hotTopics = response.data.data?.topics || []
+        this.$message.closeAll()
+      } catch (error) {
+        console.error('加载热门话题失败原因：', error)
+        // this.$message.closeAll()
+        this.$message.error('加载热门话题失败，请稍后重试')
+      }
+    },
+
     handleBannerClick(item) {
       this.$router.push(item.link)
     },

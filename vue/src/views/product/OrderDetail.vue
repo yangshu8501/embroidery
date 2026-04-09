@@ -3,7 +3,7 @@
     <!-- 面包屑导航 -->
     <el-breadcrumb separator="/" class="breadcrumb">
       <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-      <el-breadcrumb-item :to="{ path: '/products' }">非遗产品</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/products' }">刺绣产品</el-breadcrumb-item>
       <el-breadcrumb-item>{{ product.name }}</el-breadcrumb-item>
     </el-breadcrumb>
 

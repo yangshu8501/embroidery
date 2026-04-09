@@ -48,7 +48,7 @@
     text-decoration: underline;
 }
 
-/* 非遗项目卡片样式 */
+/* 刺绣项目卡片样式 */
 .heritage-card {
     transition: transform 0.3s ease;
     border: 1px solid rgba(0,0,0,.125);
@@ -81,7 +81,7 @@
     font-weight: 500;
 }
 
-/* 非遗项目详情页样式 */
+/* 刺绣项目详情页样式 */
 .heritage-detail-img {
     max-height: 400px;
     object-fit: cover;
@@ -142,7 +142,7 @@
     }
 }
 
-/* 非遗项目列表页样式 */
+/* 刺绣项目列表页样式 */
 .heritage-banner {
     background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
     padding: 4rem 0;

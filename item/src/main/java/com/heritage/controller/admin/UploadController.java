@@ -27,8 +27,8 @@ public class UploadController {
     // 允许的视频文件类型
     private static final String[] ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".wmv", ".flv", ".mkv"};
 
-    // 最大图片文件大小 (5MB)
-    private static final long MAX_IMAGE_FILE_SIZE = 5 * 1024 * 1024;
+    // 最大图片文件大小 (10MB)
+    private static final long MAX_IMAGE_FILE_SIZE = 10 * 1024 * 1024;
 
     // 最大视频文件大小 (500MB)
     private static final long MAX_VIDEO_FILE_SIZE = 500 * 1024 * 1024;
@@ -53,7 +53,7 @@ public class UploadController {
 
         // 检查文件大小
         if (file.getSize() > MAX_IMAGE_FILE_SIZE) {
-            return Result.error(400, "文件大小不能超过5MB");
+            return Result.error(400, "文件大小不能超过10MB");
         }
 
         // 检查文件类型
@@ -124,7 +124,7 @@ public class UploadController {
         if (isAllowedExtension(fileExtension, ALLOWED_IMAGE_EXTENSIONS)) {
             // 检查图片文件大小
             if (file.getSize() > MAX_IMAGE_FILE_SIZE) {
-                return Result.error(400, "图片文件大小不能超过5MB");
+                return Result.error(400, "图片文件大小不能超过10MB");
             }
             return uploadFile(file, "images");
         } else if (isAllowedExtension(fileExtension, ALLOWED_VIDEO_EXTENSIONS)) {

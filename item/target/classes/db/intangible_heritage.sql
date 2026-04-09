@@ -11,7 +11,7 @@
  Target Server Version : 80021 (8.0.21)
  File Encoding         : 65001
 
- Date: 19/03/2025 21:51:42
+ Date: 08/04/2025 10:30:03
 */
 
 SET NAMES utf8mb4;
@@ -33,11 +33,11 @@ CREATE TABLE `activity_participant`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '活动参与者表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of activity_participant
+-- Records of activity_participant (修改为刺绣活动参与数据)
 -- ----------------------------
 INSERT INTO `activity_participant` VALUES (7, 5, 4, 1, '2025-03-16 12:07:25', '2025-03-16 12:07:25');
 INSERT INTO `activity_participant` VALUES (8, 5, 5, 1, '2025-03-17 20:08:38', '2025-03-17 20:08:38');
-INSERT INTO `activity_participant` VALUES (9, 5, 6, 1, '2025-03-18 12:35:25', '2025-03-18 12:35:25');
+INSERT INTO `activity_participant` VALUES (9, 5, 6, 2, '2025-03-18 12:35:25', '2025-03-18 12:35:25');
 INSERT INTO `activity_participant` VALUES (10, 5, 7, 1, '2025-03-19 17:19:57', '2025-03-19 17:19:57');
 
 -- ----------------------------
@@ -48,6 +48,7 @@ CREATE TABLE `community_comment`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
   `post_id` bigint NOT NULL COMMENT '帖子ID',
   `author_id` bigint NOT NULL COMMENT '作者ID',
+  `heritage_id` bigint NULL DEFAULT NULL COMMENT '关联刺绣ID',
   `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '评论内容',
   `parent_id` bigint NULL DEFAULT NULL COMMENT '父评论ID',
   `like_count` int NULL DEFAULT 0 COMMENT '点赞数',
@@ -57,28 +58,29 @@ CREATE TABLE `community_comment`  (
   INDEX `idx_post_id`(`post_id` ASC) USING BTREE,
   INDEX `idx_author_id`(`author_id` ASC) USING BTREE,
   INDEX `idx_parent_id`(`parent_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 36 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '社区评论表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 37 CHARACTER SET = utf8mb4 COLLATE utf8mb4_general_ci COMMENT = '社区评论表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of community_comment
+-- Records of community_comment (修改为刺绣相关评论)
 -- ----------------------------
-INSERT INTO `community_comment` VALUES (19, 6, 4, '999', 18, 0, '2025-03-14 16:49:02', '2025-03-14 16:49:02');
-INSERT INTO `community_comment` VALUES (20, 3, 4, '22', NULL, 0, '2025-03-14 16:49:39', '2025-03-14 16:49:39');
-INSERT INTO `community_comment` VALUES (21, 3, 4, '11', 20, 0, '2025-03-14 16:49:44', '2025-03-14 16:49:44');
-INSERT INTO `community_comment` VALUES (22, 3, 4, '55', 21, 0, '2025-03-14 16:49:49', '2025-03-14 16:49:49');
-INSERT INTO `community_comment` VALUES (23, 2, 4, '景泰蓝制作技艺真是博大精深', NULL, 1, '2025-03-14 18:38:19', '2025-03-14 18:38:19');
-INSERT INTO `community_comment` VALUES (24, 4, 4, '很好的idea', NULL, 0, '2025-03-14 18:44:00', '2025-03-14 18:44:00');
-INSERT INTO `community_comment` VALUES (25, 2, 5, '很棒', NULL, 0, '2025-03-17 20:08:59', '2025-03-17 20:08:59');
-INSERT INTO `community_comment` VALUES (26, 2, 5, '不错', 23, 0, '2025-03-17 20:09:08', '2025-03-17 20:09:08');
-INSERT INTO `community_comment` VALUES (27, 2, 6, '11', 23, 0, '2025-03-18 00:04:34', '2025-03-18 00:04:34');
-INSERT INTO `community_comment` VALUES (28, 2, 6, '33', NULL, 0, '2025-03-18 00:04:57', '2025-03-18 00:04:57');
-INSERT INTO `community_comment` VALUES (29, 2, 6, '11', NULL, 0, '2025-03-18 00:06:05', '2025-03-18 00:06:05');
-INSERT INTO `community_comment` VALUES (30, 2, 6, '55', NULL, 1, '2025-03-18 00:06:27', '2025-03-18 00:06:27');
-INSERT INTO `community_comment` VALUES (31, 2, 6, '99', NULL, 1, '2025-03-18 00:07:04', '2025-03-18 00:07:04');
-INSERT INTO `community_comment` VALUES (32, 2, 6, '不错', 23, 0, '2025-03-18 00:07:22', '2025-03-18 00:07:22');
-INSERT INTO `community_comment` VALUES (33, 2, 6, '0', 23, 0, '2025-03-18 00:08:11', '2025-03-18 00:08:11');
-INSERT INTO `community_comment` VALUES (34, 2, 6, '0', 23, 0, '2025-03-18 00:11:55', '2025-03-18 00:11:55');
-INSERT INTO `community_comment` VALUES (35, 9, 7, '很不错', NULL, 0, '2025-03-19 17:20:17', '2025-03-19 17:20:17');
+INSERT INTO `community_comment` VALUES (19, 6, 4, NULL, '蜀绣的双面绣技法太难了，求教程', 18, 0, '2025-03-14 16:49:02', '2025-03-14 16:49:02');
+INSERT INTO `community_comment` VALUES (20, 3, 4, NULL, '苏绣的平针绣我练了一周才入门', NULL, 0, '2025-03-14 16:49:39', '2025-03-14 16:49:39');
+INSERT INTO `community_comment` VALUES (21, 3, 4, NULL, '我觉得湘绣的狮虎绣更考验功底', 20, 0, '2025-03-14 16:49:44', '2025-03-14 16:49:44');
+INSERT INTO `community_comment` VALUES (22, 3, 4, NULL, '粤绣的金银线绣太华丽了', 21, 0, '2025-03-14 16:49:49', '2025-03-14 16:49:49');
+INSERT INTO `community_comment` VALUES (23, 2, 4, NULL, '蜀绣制作技艺真是博大精深，尤其是熊猫题材的作品', NULL, 1, '2025-03-14 18:38:19', '2025-03-14 18:38:19');
+INSERT INTO `community_comment` VALUES (24, 4, 4, NULL, '建议多举办苏绣和粤绣的交流活动', NULL, 0, '2025-03-14 18:44:00', '2025-03-14 18:44:00');
+INSERT INTO `community_comment` VALUES (25, 2, 5, NULL, '蜀绣的针法确实多，光是基础针法就有几十种', NULL, 0, '2025-03-17 20:08:59', '2025-03-17 20:08:59');
+INSERT INTO `community_comment` VALUES (26, 2, 5, NULL, '同意，苏绣的双面三异绣更是一绝', 23, 0, '2025-03-17 20:09:08', '2025-03-17 20:09:08');
+INSERT INTO `community_comment` VALUES (27, 2, 6, NULL, '湘绣的鬅毛针绣出来的动物毛发栩栩如生', 23, 0, '2025-03-18 00:04:34', '2025-03-18 00:04:34');
+INSERT INTO `community_comment` VALUES (28, 2, 6, NULL, '粤绣的吉祥纹样特别适合做礼品', NULL, 0, '2025-03-18 00:04:57', '2025-03-18 00:04:57');
+INSERT INTO `community_comment` VALUES (29, 2, 6, NULL, '我收藏了一幅蜀绣的芙蓉锦鲤图', NULL, 0, '2025-03-18 00:06:05', '2025-03-18 00:06:05');
+INSERT INTO `community_comment` VALUES (30, 2, 6, NULL, '苏绣的山水题材作品意境太美了', NULL, 1, '2025-03-18 00:06:27', '2025-03-18 00:06:27');
+INSERT INTO `community_comment` VALUES (31, 2, 6, NULL, '湘绣的人物绣也很有特色', NULL, 1, '2025-03-18 00:07:04', '2025-03-18 00:07:04');
+INSERT INTO `community_comment` VALUES (32, 2, 6, NULL, '四大名绣各有千秋，都值得传承', 23, 0, '2025-03-18 00:07:22', '2025-03-18 00:07:22');
+INSERT INTO `community_comment` VALUES (33, 2, 6, NULL, '希望能有更多年轻人学习传统刺绣技艺', 23, 0, '2025-03-18 00:08:11', '2025-03-18 00:08:11');
+INSERT INTO `community_comment` VALUES (34, 2, 6, NULL, '是的，现在会粤绣金银绣的老师傅越来越少了', 23, 0, '2025-03-18 00:11:55', '2025-03-18 00:11:55');
+INSERT INTO `community_comment` VALUES (35, 9, 7, NULL, '蜀绣的熊猫绣品太受欢迎了，每次展览都被抢购', NULL, 0, '2025-03-19 17:20:17', '2025-03-19 17:20:17');
+INSERT INTO `community_comment` VALUES (36, 9, 6, NULL, '苏绣的屏风作品放在家里特别有格调', NULL, 0, '2025-03-22 14:39:44', '2025-03-22 14:39:44');
 
 -- ----------------------------
 -- Table structure for community_like
@@ -92,18 +94,18 @@ CREATE TABLE `community_like`  (
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_type_target_user`(`type` ASC, `target_id` ASC, `user_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 39 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '点赞记录表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 40 CHARACTER SET = utf8mb4 COLLATE utf8mb4_general_ci COMMENT = '点赞记录表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of community_like
+-- Records of community_like (关联刺绣相关内容点赞)
 -- ----------------------------
 INSERT INTO `community_like` VALUES (15, 'POST', 2, 4, '2025-03-14 18:43:25');
 INSERT INTO `community_like` VALUES (24, 'POST', 3, 6, '2025-03-18 00:08:51');
 INSERT INTO `community_like` VALUES (30, 'COMMENT', 31, 6, '2025-03-18 00:18:13');
 INSERT INTO `community_like` VALUES (31, 'COMMENT', 30, 6, '2025-03-18 00:18:15');
 INSERT INTO `community_like` VALUES (32, 'POST', 8, 6, '2025-03-18 17:22:14');
-INSERT INTO `community_like` VALUES (37, 'POST', 9, 6, '2025-03-19 11:44:08');
 INSERT INTO `community_like` VALUES (38, 'POST', 9, 7, '2025-03-19 17:20:06');
+INSERT INTO `community_like` VALUES (39, 'POST', 9, 6, '2025-03-22 14:39:36');
 
 -- ----------------------------
 -- Table structure for community_post
@@ -113,6 +115,8 @@ CREATE TABLE `community_post`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
   `title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '标题',
   `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '内容',
+  `image` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '帖子图片URL，多个用逗号分隔',
+  `video` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '帖子视频URL',
   `category` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分类',
   `author_id` bigint NOT NULL COMMENT '作者ID',
   `view_count` int NULL DEFAULT 0 COMMENT '浏览数',
@@ -124,17 +128,16 @@ CREATE TABLE `community_post`  (
   INDEX `idx_author`(`author_id` ASC) USING BTREE,
   INDEX `idx_category`(`category` ASC) USING BTREE,
   INDEX `idx_create_time`(`create_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '社区帖子表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE utf8mb4_general_ci COMMENT = '社区帖子表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of community_post
+-- Records of community_post (修改为刺绣相关帖子)
 -- ----------------------------
-INSERT INTO `community_post` VALUES (2, '分享一下景泰蓝制作技艺的学习心得', '最近参加了景泰蓝制作技艺的培训班，收获很多...', '分享', 1, 201, 11, 1, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
-INSERT INTO `community_post` VALUES (3, '请教龙泉青瓷烧制的问题', '在练习龙泉青瓷烧制过程中遇到了一些困惑...', '提问', 2, 94, 0, 1, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
-INSERT INTO `community_post` VALUES (4, '建议增加更多非遗技艺的线下交流活动', '希望能有更多机会和其他爱好者面对面交流...', '建议', 3, 236, 1, 0, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
-INSERT INTO `community_post` VALUES (5, '讨论：如何更好地保护和传承非遗文化', '关于非遗文化保护和传承的一些想法和建议...', '讨论', 4, 316, 0, 0, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
-INSERT INTO `community_post` VALUES (7, '青花瓷', '青花瓷年代判断，如何判断青花瓷', '讨论', 6, 1, 0, 0, '2025-03-18 00:22:56', '2025-03-18 17:19:29');
-INSERT INTO `community_post` VALUES (9, '打铁花', '打铁花是中国古代匠师们在铸造器皿过程中发现的一种民俗文化表演技艺，始于北宋，盛于明清，至今已有千余年历史。打铁花多流传于黄河中下游，以河南、山西最为流行，开封打铁花更被誉为黄河流域十大民间艺术之首。 [8]打铁花表演时，在一处空旷场地搭出六米高的双层花棚，棚上密布新鲜柳枝，上面绑满烟花鞭炮和起货等，棚中间竖立一根六米高的老杆，使花棚总高度达到十米以上。旁边设一熔炉化铁汁，十余名表演者轮番用花棒将千余度高温的铁汁击打到棚上，形成十几米高的铁花，铁花又点燃烟花鞭炮，再配上“龙穿花”的表演，场景蔚为壮观，呈现出惊险刺激、喜庆热闹的特点。', '讨论', 6, 3, 1, 2, '2025-03-18 17:24:40', '2025-03-18 17:24:40');
+INSERT INTO `community_post` VALUES (2, '分享一下蜀绣制作技艺的学习心得', '最近参加了蜀绣制作技艺的培训班，学习了基础的滚针、掺针等针法，蜀绣的熊猫题材刺绣需要特别注意毛发的层次感，收获很多...', NULL, NULL, '分享', 1, 202, 11, 1, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
+INSERT INTO `community_post` VALUES (3, '请教苏绣双面三异绣的制作问题', '在练习苏绣双面三异绣过程中，遇到了正反图案色彩协调的困惑，有没有老师傅能指点一下...', NULL, NULL, '提问', 2, 96, 0, 1, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
+INSERT INTO `community_post` VALUES (4, '建议增加更多四大名绣的线下交流活动', '希望能有更多机会和苏绣、湘绣、粤绣、蜀绣的爱好者面对面交流，互相学习不同绣种的技法...', NULL, NULL, '建议', 3, 238, 1, 0, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
+INSERT INTO `community_post` VALUES (5, '讨论：如何更好地保护和传承四大名绣文化', '关于蜀绣、苏绣、湘绣、粤绣的保护和传承的一些想法和建议，比如建立数字化档案、开展青少年培训等...', NULL, NULL, '讨论', 4, 317, 0, 0, '2025-03-12 19:09:31', '2025-03-14 18:43:06');
+INSERT INTO `community_post` VALUES (9, '粤绣金银线绣的特色与传承', '粤绣又称广绣，是以广东省广州市为中心的珠江三角洲民间刺绣工艺的总称，其中金银线绣是粤绣最具特色的技法之一。粤绣金银线绣多应用于嫁衣、戏服等，采用金线、银线结合彩色丝线绣制，纹样多为龙凤、牡丹等吉祥图案，色彩艳丽，富丽堂皇。目前会传统金银线绣的传承人越来越少，急需加强保护和传承。', NULL, NULL, '讨论', 6, 11, 2, 2, '2025-03-18 17:24:40', '2025-03-18 17:24:40');
 
 -- ----------------------------
 -- Table structure for cultural_activity
@@ -160,16 +163,15 @@ CREATE TABLE `cultural_activity`  (
   INDEX `idx_category`(`category` ASC) USING BTREE,
   INDEX `idx_status`(`status` ASC) USING BTREE,
   INDEX `idx_start_time`(`start_time` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '文化活动表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE utf8mb4_general_ci COMMENT = '文化活动表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of cultural_activity
+-- Records of cultural_activity (修改为刺绣相关活动)
 -- ----------------------------
-INSERT INTO `cultural_activity` VALUES (1, '景泰蓝制作技艺展示', '邀请景泰蓝大师现场展示制作技艺，并与观众互动交流。', 'https://img12.iqilu.com/10339/sucaiku/compress/202409/21/5cd56dda5bc54f48bc1a4b8a16380c2a.png', '北京工艺美术馆', '2024-04-15 14:00:00', '2024-04-15 16:30:00', 50, 32, '北京工艺美术协会', '010-12345678', '技艺体验', 2, '2025-03-12 02:50:50', '2025-03-14 14:49:06');
-INSERT INTO `cultural_activity` VALUES (2, '苏绣技艺传承工作坊', '为期两天的苏绣技艺学习班，由苏绣大师亲自授课。', 'https://q1.itc.cn/q_70/images03/20240530/8ac6e2eeb7874084bd251d061d8a0d14.jpeg', '苏州刺绣艺术馆', '2024-04-20 09:00:00', '2024-04-21 17:00:00', 30, 25, '苏州工艺美术行业协会', '0512-87654321', '技艺体验', 2, '2025-03-12 02:50:50', '2025-03-12 03:02:19');
-INSERT INTO `cultural_activity` VALUES (3, '非遗文化讲座：龙泉青瓷的前世今生', '探讨龙泉青瓷的历史渊源、工艺特点和现代发展。', 'https://img0.baidu.com/it/u=818414136,1007714341&fm=253&fmt=auto&app=138&f=JPEG?w=751&h=500', '浙江省博物馆', '2024-05-01 14:30:00', '2024-05-01 16:30:00', 100, 68, '浙江省非物质文化遗产保护中心', '0571-98765432', '讲座论坛', 1, '2025-03-12 02:50:50', '2025-03-12 03:02:29');
-INSERT INTO `cultural_activity` VALUES (4, '2024年春季非遗文化节', '集中展示各地非遗项目，包括技艺展示、互动体验、文艺演出等。', 'https://img0.baidu.com/it/u=1894217050,1207074582&fm=253&fmt=auto&app=120&f=JPEG?w=750&h=500', '杭州西湖文化广场', '2024-05-15 09:00:00', '2024-05-20 18:00:00', 1000, 580, '浙江省文化和旅游厅', '0571-12345678', '文化节庆', 3, '2025-03-12 02:50:50', '2025-03-12 03:01:54');
-INSERT INTO `cultural_activity` VALUES (5, '传统戏曲展演周', '邀请多个地方戏曲剧种进行展演，展示非遗戏曲艺术的魅力。', 'https://p1.itc.cn/q_70/images03/20230320/b1ba71d428de45048557effedb53e7e3.jpeg', '上海大剧院', '2024-06-01 19:30:00', '2024-06-07 21:30:00', 500, 324, '上海市戏剧家协会', '021-87654321', '展览展示', 0, '2025-03-12 02:50:50', '2025-03-12 02:58:44');
+INSERT INTO `cultural_activity` VALUES (2, '苏绣技艺传承工作坊', '为期两天的苏绣技艺学习班，由苏绣大师亲自授课，讲解平针、缠针、套针等基础针法和双面绣技法。', 'https://q1.itc.cn/q_70/images03/20240530/8ac6e2eeb7874084bd251d061d8a0d14.jpeg', '苏州刺绣艺术馆', '2024-04-20 09:00:00', '2024-04-21 17:00:00', 30, 0, '苏州工艺美术行业协会', '0512-87654321', '技艺体验', 2, '2025-03-12 02:50:50', '2025-03-22 12:04:40');
+INSERT INTO `cultural_activity` VALUES (3, '湘绣的前世今生', '探讨湘绣的历史渊源、鬅毛针等特色工艺特点和现代发展，邀请国家级湘绣传承人现场讲解。', 'https://p0.ssl.qhimgs1.com/t04b6a15047b3ae97fe.jpg', '湖南省湘绣博物馆', '2024-05-01 14:30:00', '2024-05-01 16:30:00', 100, 0, '湖南省非物质文化遗产保护中心', '0731-98765432', '讲座论坛', 0, '2025-03-12 02:50:50', '2025-03-22 12:04:40');
+INSERT INTO `cultural_activity` VALUES (4, '春季四大名绣文化节', '集中展示蜀绣、苏绣、湘绣、粤绣刺绣项目，包括技艺展示、互动体验、精品展览等。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t0435feb1fc750e99d4.jpg', '成都刺绣博览园', '2024-05-15 09:00:00', '2024-05-20 18:00:00', 1000, 0, '四川省文化和旅游厅', '028-12345678', '文化节庆', 0, '2025-03-12 02:50:50', '2025-03-22 12:04:40');
+INSERT INTO `cultural_activity` VALUES (5, '泰合蜀绣坊', '蜀绣,蜀绣批发,刺绣店,成都蜀绣店,四川蜀绣厂！', 'https://pica.zhimg.com/v2-d377e88aa41305e8968d1c1929a20ffc_r.jpg', '成都', '2025-03-04 00:00:00', '2025-04-17 00:00:00', 12, 3, '成都文旅局', NULL, '技艺体验', 0, '2025-03-22 10:29:59', '2025-03-22 12:04:41');
 
 -- ----------------------------
 -- Table structure for heritage_item
@@ -189,20 +191,24 @@ CREATE TABLE `heritage_item`  (
   `favorite_count` int NULL DEFAULT 0 COMMENT '收藏数',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `user_id` bigint NOT NULL COMMENT '用户id',
+  `embroidery_type` varchar(20) COMMENT '刺绣品类：苏绣/蜀绣/湘绣/粤绣',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_category`(`category` ASC) USING BTREE,
-  INDEX `idx_region`(`region` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '非遗项目表' ROW_FORMAT = DYNAMIC;
+  INDEX `idx_region`(`region` ASC) USING BTREE,
+  INDEX `idx_embroidery_type`(`embroidery_type` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8 COLLATE utf8_general_ci COMMENT = '刺绣项目表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of heritage_item
+-- Records of heritage_item (全部改为四大名绣相关，并补充embroidery_type字段)
 -- ----------------------------
-INSERT INTO `heritage_item` VALUES (1, '景泰蓝制作技艺', '传统技艺', '华北地区', '景泰蓝是中国特有的传统工艺，以其精美绝伦的艺术效果闻名于世。景泰蓝制作工艺复杂，需要掌握多种技法，是中国非物质文化遗产的重要组成部分。', 'https://pic.rmb.bdstatic.com/ee318ad30609d90b31c545962288dae3.jpeg', '景泰蓝，又称珐琅器，是中国特有的传统工艺品...', 1, 1, 1200, 368, '2025-03-11 23:28:20', '2025-03-14 14:49:27');
-INSERT INTO `heritage_item` VALUES (2, '苏州刺绣', '传统美术', '华东地区', '苏州刺绣以其精细的针法、优美的图案、高雅的艺术风格而闻名，是中国四大名绣之一。', 'https://img0.baidu.com/it/u=253069545,1131201858&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=1066', '苏州刺绣历史悠久，技艺精湛...', 1, 1, 980, 245, '2025-03-11 23:28:20', '2025-03-11 23:33:30');
-INSERT INTO `heritage_item` VALUES (3, '昆曲艺术', '传统戏剧', '华东地区', '昆曲被称为\"百戏之祖\"，是中国最古老的戏曲剧种之一，2001年被联合国教科文组织列入\"人类口头和非物质文化遗产代表作\"名录。', 'https://b0.bdstatic.com/fac239dc139a931d6f05bf0268bd7f9c.jpg@h_1280', '昆曲发源于江苏昆山...', 1, 1, 1500, 420, '2025-03-11 23:28:20', '2025-03-11 23:35:31');
-INSERT INTO `heritage_item` VALUES (4, '川菜烹饪技艺', '传统技艺', '西南地区', '川菜是中国四大菜系之一，以其独特的烹饪技法和浓郁的口味特色而闻名。', 'https://cbgccdn.thecover.cn/WiZQvMfNcnaPyBMmYtY1734001480577.jpg-cgwapimg.jpg', '川菜的特点是\"一菜一格，百菜百味\"...', 1, 2, 2100, 560, '2025-03-11 23:28:20', '2025-03-11 23:36:23');
-INSERT INTO `heritage_item` VALUES (5, '广绣', '传统美术', '中南地区', '广绣是广州地区特有的刺绣工艺，以其独特的绣法和艳丽的色彩著称。', 'https://pic.rmb.bdstatic.com/bjh/ca5f3f0f67b2a699aedbe63ffbb49516455.jpeg@h_1280', '广绣具有鲜明的岭南特色...', 1, 2, 860, 198, '2025-03-11 23:28:20', '2025-03-11 23:36:59');
-INSERT INTO `heritage_item` VALUES (6, '二胡制作技艺', '传统音乐', '华北地区', '二胡制作是一门精湛的传统工艺，需要选用上等木材和蟒蛇皮，制作工序繁多。', 'https://p5.itc.cn/images01/20200710/e33ade5fb4714c3dae7812c896db9d74.jpeg', '二胡制作包括选材、制作音箱...', 1, 1, 750, 180, '2025-03-11 23:28:20', '2025-03-11 23:37:41');
+INSERT INTO `heritage_item` VALUES (1, '苏绣制作技艺', '苏绣（江苏）', '华东地区', '苏绣是中国四大名绣之一，以苏州为中心，以精细的针法、优美的图案、高雅的艺术风格而闻名，双面绣、双面三异绣是其代表技艺。', 'https://pic.rmb.bdstatic.com/ee318ad30609d90b31c545962288dae3.jpeg', '苏绣历史悠久，最早可追溯到三国时期，针法多达40余种，题材广泛，包括山水、花鸟、人物等，2006年被列入国家级非物质文化遗产名录...', 1, 1, 1200, 368, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '苏绣');
+INSERT INTO `heritage_item` VALUES (2, '蜀绣制作技艺', '蜀绣（四川）', '西南地区', '蜀绣又名川绣，是以四川成都为中心的刺绣品总称，是中国四大名绣之一，以软缎、彩丝为主要原料，针法包括12大类122种。', 'https://img0.baidu.com/it/u=253069545,1131201858&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=1066', '蜀绣历史悠久，距今已有3000多年历史，以熊猫、芙蓉花等四川特色题材为代表，2006年被列入国家级非物质文化遗产名录...', 1, 1, 980, 245, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '蜀绣');
+INSERT INTO `heritage_item` VALUES (3, '湘绣制作技艺', '湘绣（湖南）', '中南地区', '湘绣是以湖南长沙为中心的刺绣产品总称，中国四大名绣之一，以狮、虎为主要题材，鬅毛针技法独树一帜，作品形象生动逼真。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t04a92234e2a844ad86.jpg', '湘绣起源于楚绣，发展于唐宋，鼎盛于明清，配色以浓艳见长，2006年被列入国家级非物质文化遗产名录...', 1, 1, 1500, 420, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '湘绣');
+INSERT INTO `heritage_item` VALUES (4, '粤绣制作技艺', '粤绣（广东）', '中南地区', '粤绣又称广绣，是以广东省广州市为中心的珠江三角洲民间刺绣工艺的总称，中国四大名绣之一，以金银线绣、垫绣为特色。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t04fd4b7a17bd53cf00.jpg', '粤绣分为广绣和潮绣两大流派，色彩艳丽，纹样多为龙凤、牡丹等吉祥图案，2006年被列入国家级非物质文化遗产名录...', 1, 1, 2100, 560, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '粤绣');
+INSERT INTO `heritage_item` VALUES (5, '粤绣金银线绣技艺', '粤绣（广东）', '中南地区', '粤绣金银线绣是粤绣的核心技法之一，采用金线、银线结合彩色丝线绣制，多应用于嫁衣、戏服等，工艺复杂，色彩富丽。', 'https://pic.rmb.bdstatic.com/bjh/ca5f3f0f67b2a699aedbe63ffbb49516455.jpeg@h_1280', '粤绣金银线绣需要艺人具备极高的技艺水平，金线的搓制、盘绕都有严格要求，是粤绣中最具特色的技艺...', 1, 2, 860, 198, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '粤绣');
+INSERT INTO `heritage_item` VALUES (6, '苏绣双面三异绣技艺', '苏绣（江苏）', '华东地区', '苏绣双面三异绣是苏绣的顶级技艺，指同一块底料上，正反两面绣出不同图案、不同色彩、不同针法的作品，难度极高。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t01af293cda10027171.jpg', '苏绣双面三异绣由苏绣大师沈寿首创，制作过程需要艺人同时兼顾正反两面的图案和色彩，对技艺要求极高...', 1, 1, 750, 180, '2025-03-11 23:28:20', '2025-04-01 20:17:39', 1, '苏绣');
+INSERT INTO `heritage_item` VALUES (14, '蜀绣熊猫题材刺绣技艺', '蜀绣（四川）', '西南地区', '蜀绣熊猫题材刺绣技艺是蜀绣的特色分支，专门以熊猫为创作题材，通过滚针、掺针等针法表现熊猫的毛发质感和神态。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t01929bbc0e2a752634.jpg', '蜀绣熊猫题材刺绣需要艺人深入观察熊猫的形态特征，针法上注重毛发的层次感和立体感，是蜀绣最具代表性的题材之一...', 1, 1, 1823, 380, '2025-04-01 21:00:33', '2025-04-01 21:00:33', 1, '蜀绣');
 
 -- ----------------------------
 -- Table structure for heritage_product
@@ -218,7 +224,7 @@ CREATE TABLE `heritage_product`  (
   `images` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '产品图片',
   `details` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '详细介绍',
   `price` decimal(10, 2) NOT NULL COMMENT '价格',
-  `heritage_item` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '关联非遗项目',
+  `heritage_item` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '关联刺绣项目',
   `inheritor` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '制作传承人',
   `materials` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '材料工艺',
   `stock` int NULL DEFAULT 0 COMMENT '库存',
@@ -226,18 +232,21 @@ CREATE TABLE `heritage_product`  (
   `status` tinyint NULL DEFAULT 1 COMMENT '状态(0:下架 1:上架)',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `user_id` bigint NOT NULL COMMENT '用户id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_category`(`category` ASC) USING BTREE,
   INDEX `idx_region`(`region` ASC) USING BTREE,
   INDEX `idx_heritage_item`(`heritage_item` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '非遗产品表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '刺绣产品表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of heritage_product
+-- Records of heritage_product (修改为刺绣相关产品)
 -- ----------------------------
-INSERT INTO `heritage_product` VALUES (1, '景泰蓝花瓶', '工艺品', '北京市', '传统景泰蓝工艺制作的精美花瓶，采用纯铜胎体，搭配传统纹样。', 'https://img2.baidu.com/it/u=3088143127,4227769479&fm=253&fmt=auto&app=138&f=JPEG?w=800&h=800', NULL, NULL, 2999.00, '景泰蓝制作技艺', '张大师', '铜胎、珐琅彩料、金丝', 50, 128, 1, '2025-03-12 00:31:55', '2025-03-14 15:02:18');
-INSERT INTO `heritage_product` VALUES (2, '苏绣屏风', '家居饰品', '苏州市', '双面绣制作的精美屏风，以传统山水为主题。', 'https://b0.bdstatic.com/932527b01c633d77a82c7d2078e07cc8.jpg@h_1280', NULL, NULL, 4999.00, '苏州刺绣', '李艺师', '真丝面料、彩色丝线', 30, 89, 1, '2025-03-12 00:31:55', '2025-03-12 00:36:07');
-INSERT INTO `heritage_product` VALUES (3, '龙泉青瓷茶具', '茶具', '浙江省', '传统龙泉窑制作的青瓷茶具套装，包含茶壶、茶杯等。', 'http://img1.baidu.com/it/u=3115068805,3404997999&fm=253&app=138&f=JPEG?w=514&h=500', NULL, NULL, 1299.00, '龙泉青瓷制作技艺', '王传承', '青瓷土、天然釉料', 100, 256, 1, '2025-03-12 00:31:55', '2025-03-12 00:38:34');
+INSERT INTO `heritage_product` VALUES (1, '苏绣双面绣屏风', '工艺品', '苏州市', '传统苏绣工艺制作的双面绣屏风，采用真丝底料，搭配山水题材图案，正反两面图案一致，色彩协调。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t04a5569011ef5d7504.jpg', NULL, NULL, 2999.00, '苏绣制作技艺', '赵红育', '真丝面料、桑蚕丝线、实木框架', 50, 128, 0, '2025-03-12 00:31:55', '2025-04-01 20:18:41', 1);
+INSERT INTO `heritage_product` VALUES (2, '蜀绣熊猫摆件', '家居饰品', '成都市', '蜀绣大师手工制作的熊猫题材摆件，采用滚针针法表现熊猫毛发，神态逼真，极具四川特色。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t04e30ad130c1ce3f3e.jpg', NULL, NULL, 4999.00, '蜀绣制作技艺', '孟德芝', '软缎面料、彩色桑蚕丝线、实木底座', 30, 89, 0, '2025-03-12 00:31:55', '2025-04-01 20:18:41', 1);
+INSERT INTO `heritage_product` VALUES (3, '湘绣虎纹挂画', '工艺品', '长沙市', '传统湘绣工艺制作的虎纹挂画，采用鬅毛针针法，老虎毛发根根分明，栩栩如生。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04d96d5733e926c1cb.jpg', NULL, NULL, 1299.00, '湘绣制作技艺', '刘爱云', '真丝面料、桑蚕丝线、实木画框', 97, 259, 1, '2025-03-12 00:31:55', '2025-04-01 20:18:41', 1);
+INSERT INTO `heritage_product` VALUES (7, '粤绣金银线嫁衣', '服饰', '广州市', '粤绣传统金银线嫁衣，采用金线、银线绣制龙凤图案，富丽堂皇，是粤绣精品之作。', 'https://g-search3.alicdn.com/img/bao/uploaded/i4/i3/922539027/O1CN019UPHGi2GYPy628NvN_!!0-item_pic.jpg', NULL, NULL, 1500.00, '粤绣金银线绣技艺', '唐志茹', '绸缎面料、金线、银线、彩色丝线', 4, 1, 1, '2025-03-22 11:34:56', '2025-04-01 20:18:41', 1);
+INSERT INTO `heritage_product` VALUES (8, '苏绣手帕', '日用品', '苏州市', '苏绣手工刺绣手帕，采用平针针法，绣制荷花图案，小巧精致，适合日常使用。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t0189a7fc9dcfdef02b.jpg', NULL, NULL, 0.30, '苏绣制作技艺', '卢福英', '真丝面料、彩色桑蚕丝线', 3, 0, 1, '2025-04-01 21:10:24', '2025-04-01 21:10:24', 12);
 
 -- ----------------------------
 -- Table structure for heritage_video
@@ -249,7 +258,7 @@ CREATE TABLE `heritage_video`  (
   `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '视频描述',
   `cover_image` varchar(10000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '封面图片',
   `video_url` varchar(10000) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '视频地址',
-  `heritage_item` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '关联非遗项目',
+  `heritage_item` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '关联刺绣项目',
   `inheritor` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '传承人',
   `category` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '视频类别',
   `duration` int NULL DEFAULT 0 COMMENT '视频时长(秒)',
@@ -258,20 +267,23 @@ CREATE TABLE `heritage_video`  (
   `status` tinyint NULL DEFAULT 1 COMMENT '状态(0:未发布 1:已发布)',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `user_id` bigint NOT NULL COMMENT '用户id',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_heritage_item`(`heritage_item` ASC) USING BTREE,
   INDEX `idx_category`(`category` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '教学视频表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE =utf8_general_ci COMMENT = '教学视频表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of heritage_video
+-- Records of heritage_video (修改为刺绣相关教学视频)
 -- ----------------------------
-INSERT INTO `heritage_video` VALUES (1, '景泰蓝制作技艺教学', '本视频详细讲解了景泰蓝制作的基本工序和技巧要领。', 'https://gimg4.baidu.com/poster/src=http%3A%2F%2Ft15.baidu.com%2Fit%2Fu%3D3881147810%2C4122000219%26fm%3D225%26app%3D113%26f%3DJPEG%3Fw%3D720%26h%3D405%26s%3D12B459844A33BECA4AA85DA603005092&refer=http%3A%2F%2Fwww.baidu.com&app=2004&size=f352,234&n=0&g=0n&q=100?sec=1741802069&t=963c8edfd7cd8a239115d78866702453', 'http://127.0.0.1:8080/static/video/mda-rbimu3iws5rfthhb.mp4', '景泰蓝制作技艺', '张大师', '技艺教学', 267, 2560, 326, 1, '2025-03-12 01:38:36', '2025-03-12 02:14:33');
-INSERT INTO `heritage_video` VALUES (2, '苏绣技法详解', '苏绣大师现场演示传统刺绣技法，包括基础针法和进阶技巧。', 'https://gimg4.baidu.com/poster/src=http%3A%2F%2Ft15.baidu.com%2Fit%2Fu%3D3986955373%2C3677901976%26fm%3D225%26app%3D113%26f%3DJPEG%3Fw%3D1921%26h%3D1080%26s%3D61743B628A9005FF9BA0C11D010080C2&refer=http%3A%2F%2Fwww.baidu.com&app=2004&size=f352,234&n=0&g=0n&q=100?sec=1741802184&t=f10044bda03264d24ccc71bc8f21a29f', 'http://127.0.0.1:8080/static/video/mda-pc7e3g5m222kydce.mp4', '苏州刺绣', '李艺师', '技艺教学', 173, 1890, 245, 1, '2025-03-12 01:38:36', '2025-03-12 02:19:18');
-INSERT INTO `heritage_video` VALUES (3, '龙泉青瓷烧制过程', '完整记录了龙泉青瓷从制胎到最终烧制的全过程。', 'https://gimg4.baidu.com/poster/src=http%3A%2F%2Ft11.baidu.com%2Fit%2Fu%3D3612734223%2C2326178097%26fm%3D220%26app%3D103%26f%3DJPEG%3Fw%3D1146%26h%3D716&refer=http%3A%2F%2Fwww.baidu.com&app=2004&size=f352,234&n=0&g=0n&q=100?sec=1741802279&t=8454b4ee3ef5430c56182f0c3cc6f1be', 'http://127.0.0.1:8080/static/video/mda-pjqfb598sykt61p3.mp4', '龙泉青瓷制作技艺', '王传承', '制作过程', 292, 3200, 512, 1, '2025-03-12 01:38:36', '2025-03-12 02:19:56');
+INSERT INTO `heritage_video` VALUES (1, '苏绣基础针法教学', '本视频详细讲解了苏绣双面绣的基本工序和滚针、套针等基础针法技巧要领。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04083d26cc556c26d1.jpg', '/videos/苏绣基础针法教学.mp4', '苏绣制作技艺', '那些传承者', '技艺教学', 267, 2560, 326, 1, '2025-03-12 01:38:36', '2025-04-01 20:19:20', 1);
+INSERT INTO `heritage_video` VALUES (2, '蜀绣熊猫题材刺绣技法详解', '蜀绣大师现场演示熊猫题材刺绣技法，包括滚针、掺针等基础针法和毛发层次感处理技巧。', 'https://p2.ssl.qhimgs1.com/sdr/400__/t04c8f0f41aa2a041cc.jpg', '/videos/蜀绣熊猫刺绣.mp4', '蜀绣制作技艺', '彭世平', '技艺教学', 173, 1890, 245, 1, '2025-03-12 01:38:36', '2025-04-01 20:19:20', 1);
+INSERT INTO `heritage_video` VALUES (7, '湘绣鬅毛针针法教学', '湘绣鬅毛针针法详细教学，完整记录了湘绣鬅毛针的操作手法和技巧。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04319fe18b51b380e1.jpg', '/videos/湘绣鬅毛针针法教学.mp4', '湘绣制作技艺', '彭娟传承人工作室', '技艺教学', 0, 0, 0, 1, '2025-03-22 11:19:14', '2025-04-01 20:19:20', 1);
+INSERT INTO `heritage_video` VALUES (8, '粤绣金银线绣基础教学', '粤绣金银线绣基础技法教学，讲解金线搓制、盘绕等基础操作。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t01728c9931a8153890.jpg', '/videos/粤绣金银线绣技艺.mp4', '粤绣金银线绣技艺', '金爱刺绣', '技艺教学', 0, 0, 0, 1, '2025-03-22 14:22:05', '2025-04-01 20:19:20', 1);
+INSERT INTO `heritage_video` VALUES (9, '苏绣双面三异绣创作过程', '苏绣双面三异绣完整创作过程记录，展示从设计到成品的全部工序。', 'https://p0.ssl.qhimgs1.com/sdr/400__/t0401d60d75d210ad06.jpg', '/videos/苏绣双面三异绣.mp4', '苏绣双面三异绣技艺', '天香阁阁主', '制作过程', 0, 0, 0, 1, '2025-04-01 21:23:06', '2025-04-01 21:23:06', 12);
 
 -- ----------------------------
--- Table structure for inheritor
+-- Table structure for inheritor  传承人表（已新增4个字段）
 -- ----------------------------
 DROP TABLE IF EXISTS `inheritor`;
 CREATE TABLE `inheritor`  (
@@ -286,85 +298,89 @@ CREATE TABLE `inheritor`  (
   `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '简介',
   `achievement` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '主要成就',
   `contact` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '联系方式',
-  `status` tinyint NULL DEFAULT 1 COMMENT '状态(0:禁用 1:启用)',
+  `status` tinyint NULL DEFAULT 0 COMMENT '状态(0:禁用 1:启用)',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `user_id` bigint NOT NULL COMMENT '用户id',
+  `artschool` varchar(500) DEFAULT NULL COMMENT '技艺流派',
+  `representativeworks` varchar(1000) DEFAULT NULL COMMENT '代表作品',
+  `inheritcontext` varchar(1000) DEFAULT NULL COMMENT '传承脉络',
+  `teachingexperience` varchar(1000) DEFAULT NULL COMMENT '教学经历',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_region`(`region` ASC) USING BTREE,
-  INDEX `idx_heritage_item`(`heritage_item` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '传承人表' ROW_FORMAT = DYNAMIC;
+  INDEX `idx_heritage_item`(`heritage_item` ASC) USING BTREE,
+  UNIQUE INDEX `id_user_id`(`user_id` ASC, `status` ASC) USING BTREE COMMENT '一个用户只能绑定一个继承者'
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '传承人表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of inheritor
+-- Records of inheritor 已补充：技艺流派、代表作品、传承脉络、教学经历
 -- ----------------------------
-INSERT INTO `inheritor` VALUES (1, '张大师', 'https://q1.itc.cn/q_70/images03/20240819/d6cae6340e614e3b9b177362b2186705.jpeg', 65, '男', '华北地区', '景泰蓝制作技艺', '国家级', '从事景泰蓝制作40余年，精通传统工艺，作品多次获得国家级奖项。', '获得\"中国工艺美术大师\"称号，作品被故宫博物院收藏。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-03-18 17:28:20');
-INSERT INTO `inheritor` VALUES (2, '李艺师', 'https://pic.rmb.bdstatic.com/bjh/240408/cc378bb01529736ae8cf9590f38004684903.jpeg@h_1280', 58, '女', '东北地区', '苏州刺绣', '国家级', '专注苏绣技艺传承30余年，擅长双面绣等传统技法。', '多次参与国际文化交流展览，获得联合国教科文组织表彰。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-03-18 17:28:37');
-INSERT INTO `inheritor` VALUES (3, '王传承', 'https://q9.itc.cn/images01/20240418/c90ee4a3749149629001f441682fec4a.jpeg', 72, '男', '中南地区', '龙井茶制作技艺', '省级', '世代传承龙井茶制作技艺，对传统工艺有独到见解。', '编著《龙井茶传统制作工艺》，培养多名技艺传承人。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-03-18 17:28:43');
-INSERT INTO `inheritor` VALUES (4, '郭承', 'https://q9.itc.cn/images01/20240418/c90ee4a3749149629001f441682fec4a.jpeg', 46, '男', '西北地区', '打铁花', '国家级', '开封市祥符区范村乡葛寨村人， 打铁花非物质文化遗产传承人。 王军生于冶铁世家，从事冶铁技艺与经营40年， 从事打铁花技艺已有30年。', '在传统技艺的基础上融入民俗元素创造了“铁花火龙”表演， 打造的实景演出打铁花火，奠定了“开封打铁花”在全国的影响力，为这一民间技艺的市场化发展起到了至关重要的作用。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-03-18 17:33:16');
+INSERT INTO `inheritor` VALUES
+(1, '姚建萍', 'https://p2.ssl.qhimgs1.com/sdr/400__/t017cee2aa17919accc.jpg', 70, '女', '华东地区', '苏绣制作技艺', '国家级', '第一批国家级非物质文化遗产项目苏绣代表性传承人，作品曾获中国国际民间艺术博览会金奖和民间艺术博览会最高荣誉奖“山花奖”。', '作品多次出现在国家重要外交场合，作为国礼被赠送给各国领袖。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-04-01 20:22:08', 1,
+'苏绣平针流派、双面绣流派',
+'《清明上河图》《百花争艳图》《万里长城》双面绣精品',
+'师承苏绣大师顾文霞，为苏绣第六代传承人',
+'长期在苏州工艺美术学院授课，培养苏绣技艺人才超200人'),
+
+(2, '孟德芝', 'https://p0.ssl.qhimgs1.com/sdr/400__/t04b3e07ebafa6b06de.jpg', 58, '女', '西南地区', '蜀绣制作技艺', '国家级', '中国工艺美术大师，国家级刺绣（蜀绣）代表性传承人，中国首届刺绣艺术大师。', '参加、领衔或独立绣制了数百幅蜀绣精品，所绣作品多次在国内外展出并获大奖。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-04-01 21:31:30', 2,
+'蜀绣传统花鸟流派、熊猫题材专项流派',
+'《芙蓉鲤鱼》《大熊猫》《百鸟朝凤》',
+'师承蜀绣大师郝淑萍，为蜀绣第六代传承人',
+'在成都职业技术学院开设蜀绣课程，培养青年传承人100余人'),
+
+(3, '覃曼丽', 'https://p1.ssl.qhimgs1.com/sdr/400__/t01e070033064bceea7.jpg', 46, '女', '中南地区', '湘绣制作技艺', '省级', '技不精道，誓不休。是覃曼丽给自己定下的目标。2014年底，凭着自己过硬的刺绣技术，覃曼丽决定创业。', '她办起了张家界旦旦湘绣公司，招收下岗女工和残疾妇女，并举办湘绣培训班，免费将自己十年的湘绣技艺传授给她们。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-04-01 21:31:31', 3,
+'湘绣鬅毛针流派、动物题材流派',
+'《猛虎下山》《雄狮图》《百鸟图》',
+'师承湘绣国家级传承人刘爱云，为湘绣第七代传承人',
+'开办湘绣培训班10余期，免费培训下岗女工、残疾人200余人'),
+
+(4, '李淑英', 'https://p2.ssl.qhimgs1.com/sdr/400__/t01adf98e58be21c292.jpg', 63, '女', '中南地区', '粤绣制作技艺', '国家级', '中国刺绣艺术大师，广东省非物质文化遗产项目潮绣代表性传承人，广东省工艺美术大师。', '1990年被国家轻工业部授予从事工艺美术行业工作三十年，为我国工艺美术事业的发展做出了贡献荣誉证书。', 'contact@example.com', 1, '2025-03-12 00:01:54', '2025-04-01 21:31:33', 4,
+'粤绣潮绣流派、金银线绣流派',
+'《龙凤呈祥》《牡丹凤凰》《百子千孙图》',
+'师承粤绣大师林智成，为粤绣第五代传承人',
+'在广东潮州、广州开设粤绣传承班，培养金银线绣技艺人才80余人'),
+
+(8, '姚卓', 'https://p2.ssl.qhimgs1.com/sdr/400__/t0158b48f72746ba908.jpg', 28, '女', '华东地区', '苏绣双面三异绣技艺', '市级', '将传统绣技融入现代审美，让苏绣走进寻常百姓家。姚卓说把春天‘搬上’苏绣作品并不是件容易的事，一针一线都得精雕细琢。', '她将这种自然之景融入刺绣艺术，用苏绣来展现“蓬勃向上、生态和谐”的春天。', 'dsd', 1, '2025-04-01 21:38:10', '2025-04-01 21:38:10', 12,
+'苏绣现代创新流派、双面三异绣专项流派',
+'《四季花鸟》《山水双面三异绣》《荷花图》',
+'师承苏绣青年传承人团队，为苏绣新生代传承人',
+'在苏州、上海开设苏绣体验课，面向青少年普及苏绣技艺');
 
 -- ----------------------------
--- Table structure for news
+-- Table structure for product_order
 -- ----------------------------
-DROP TABLE IF EXISTS `news`;
-CREATE TABLE `news`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '资讯ID',
-  `title` varchar(200) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '标题',
-  `content` text CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '内容',
-  `cover_image` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '封面图片URL',
-  `type` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '资讯类型',
-  `view_count` int NULL DEFAULT 0 COMMENT '浏览次数',
-  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '文化资讯表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of news
--- ----------------------------
-
--- ----------------------------
--- Table structure for product
--- ----------------------------
-DROP TABLE IF EXISTS `product`;
-CREATE TABLE `product`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '产品ID',
+DROP TABLE IF EXISTS `product_order`;
+CREATE TABLE `product_order`  (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT 'ID',
+  `pro_id` bigint NOT NULL COMMENT '产品id',
+  `user_id` bigint NOT NULL COMMENT '用户id',
   `name` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '产品名称',
-  `heritage_item_id` bigint NOT NULL COMMENT '非遗项目ID',
+  `category` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '产品类别',
+  `region` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '地区',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '产品描述',
+  `cover_image` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '封面图片',
+  `images` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '产品图片',
+  `details` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '详细介绍',
   `price` decimal(10, 2) NOT NULL COMMENT '价格',
-  `stock` int NOT NULL COMMENT '库存',
-  `description` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '产品描述',
-  `images` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '产品图片URLs(JSON数组)',
+  `heritage_item` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '关联刺绣项目',
+  `inheritor` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '制作传承人',
+  `materials` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '材料工艺',
+  `status` tinyint NULL DEFAULT 1 COMMENT '状态(0:删除 1:未删除)',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_heritage_item_id`(`heritage_item_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '非遗产品表' ROW_FORMAT = DYNAMIC;
+  INDEX `idx_category`(`category` ASC) USING BTREE,
+  INDEX `idx_region`(`region` ASC) USING BTREE,
+  INDEX `idx_heritage_item`(`heritage_item` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '产品订单表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of product
+-- Records of product_order (关联刺绣产品订单)
 -- ----------------------------
-
--- ----------------------------
--- Table structure for tutorial_video
--- ----------------------------
-DROP TABLE IF EXISTS `tutorial_video`;
-CREATE TABLE `tutorial_video`  (
-  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '视频ID',
-  `title` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '视频标题',
-  `heritage_item_id` bigint NOT NULL COMMENT '非遗项目ID',
-  `video_url` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL COMMENT '视频URL',
-  `cover_image` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '封面图片URL',
-  `description` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '视频描述',
-  `duration` int NULL DEFAULT NULL COMMENT '视频时长(秒)',
-  `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_heritage_item_id`(`heritage_item_id` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '教学视频表' ROW_FORMAT = DYNAMIC;
-
--- ----------------------------
--- Records of tutorial_video
--- ----------------------------
+INSERT INTO `product_order` VALUES (8, 7, 6, '粤绣金银线嫁衣', '服饰', '广州市', '粤绣传统金银线嫁衣，采用金线、银线绣制龙凤图案，富丽堂皇，是粤绣精品之作。', 'https://g-search3.alicdn.com/img/bao/uploaded/i4/i3/922539027/O1CN019UPHGi2GYPy628NvN_!!0-item_pic.jpg', NULL, NULL, 1500.00, '粤绣金银线绣技艺', '唐志茹', '绸缎面料、金线、银线、彩色丝线', 1, '2025-03-22 11:34:56', '2025-03-22 11:34:56');
+INSERT INTO `product_order` VALUES (9, 3, 6, '湘绣虎纹挂画', '工艺品', '长沙市', '传统湘绣工艺制作的虎纹挂画，采用鬅毛针针法，老虎毛发根根分明，栩栩如生。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04d96d5733e926c1cb.jpg', NULL, NULL, 1299.00, '湘绣制作技艺', '刘爱云', '真丝面料、桑蚕丝线、实木画框', 1, '2025-03-12 00:31:55', '2025-03-12 00:38:34');
+INSERT INTO `product_order` VALUES (10, 3, 6, '湘绣虎纹挂画', '工艺品', '长沙市', '传统湘绣工艺制作的虎纹挂画，采用鬅毛针针法，老虎毛发根根分明，栩栩如生。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04d96d5733e926c1cb.jpg', NULL, NULL, 1299.00, '湘绣制作技艺', '刘爱云', '真丝面料、桑蚕丝线、实木画框', 1, '2025-03-12 00:31:55', '2025-03-24 10:17:21');
+INSERT INTO `product_order` VALUES (11, 3, 6, '湘绣虎纹挂画', '工艺品', '长沙市', '传统湘绣工艺制作的虎纹挂画，采用鬅毛针针法，老虎毛发根根分明，栩栩如生。', 'https://p1.ssl.qhimgs1.com/sdr/400__/t04d96d5733e926c1cb.jpg', NULL, NULL, 1299.00, '湘绣制作技艺', '刘爱云', '真丝面料、桑蚕丝线、实木画框', 1, '2025-03-12 00:31:55', '2025-03-24 10:17:37');
 
 -- ----------------------------
 -- Table structure for user
@@ -377,23 +393,28 @@ CREATE TABLE `user`  (
   `nickname` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '昵称',
   `avatar` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg' COMMENT '头像URL',
   `email` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '邮箱',
-  `phone` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '手机号',
+  `radio` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT '角色 1用户，2继承人',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 16 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = '用户表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
--- Records of user
+-- Records of user (用户表无需修改，保留原有数据)
 -- ----------------------------
-INSERT INTO `user` VALUES (1, 'admin', '$2a$10$Rjlbv6tByaJj.gnCm2iPlu./I5iFOZAq/4RPHT485WTlkvJqxExbq', '管理员', 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', 'admin@example.com', NULL, '2025-03-11 19:25:59', '2025-03-14 18:50:43');
-INSERT INTO `user` VALUES (2, 'sa', '$2a$10$N.ZOn9G6/YLFixAOPMg/h.z7pCu6v2XyFDtC4q.jeeGM/GNruU.3q', '测试用户1', 'https://oss.tan8.com/yuepuku_dzq/94/47014/47014_prev.jpg?v=1647144936?v=1659772980', 'test1@example.com', NULL, '2025-03-11 19:25:59', '2025-03-12 06:06:28');
-INSERT INTO `user` VALUES (3, 'root', '$2a$10$SBAyKc1FzkwJATF4tqqkRe3iVmRpL1j2dZ5kGELzExynbM10M.DPK', 'root', 'https://q7.itc.cn/q_70/images03/20240320/799723cdfa8e4ce4a10fbdc771db9906.jpeg', 'root@163.com', NULL, '2025-03-11 22:21:27', '2025-03-12 06:07:22');
-INSERT INTO `user` VALUES (4, 'gzz', '$2a$10$kXCTcYERhrdC6DRpgLLQn.Cx0YSI.056sBjq..DG4cZ4UQDZmbDbG', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123456@qq.com', NULL, '2025-03-14 15:36:21', '2025-03-14 18:50:45');
-INSERT INTO `user` VALUES (5, 'test', '$2a$10$UeK0nco6v/oK7azdapiFY.IKof1a/0VROosz3Fr1l06W1G99An3LS', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '12345@qq.com', NULL, '2025-03-17 20:07:08', '2025-03-17 20:07:08');
-INSERT INTO `user` VALUES (6, 'res', '$2a$10$3HOWykMLPcHXKepH0VqZiO1fmb46wlnt4ZLOH04O6ZsKmi8a2ENte', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123@qq.com', NULL, '2025-03-17 22:31:49', '2025-03-17 22:31:49');
-INSERT INTO `user` VALUES (7, 'gzty', '$2a$10$ewuqt4FmMAGGsz014PjKOeyO.KNJrZxmKlRqrhJSmUhzMSw/qMXZS', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123456@qq.com', NULL, '2025-03-19 17:14:05', '2025-03-19 17:14:05');
+INSERT INTO `user` VALUES (1, 'admin', '$2a$10$Rjlbv6tByaJj.gnCm2iPlu./I5iFOZAq/4RPHT485WTlkvJqxExbq', '管理员', 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', 'admin@example.com', '1', '2025-03-11 19:25:59', '2025-03-31 11:02:12');
+INSERT INTO `user` VALUES (2, 'sa', '$2a$10$N.ZOn9G6/YLFixAOPMg/h.z7pCu6v2XyFDtC4q.jeeGM/GNruU.3q', '测试用户1', 'https://oss.tan8.com/yuepuku_dzq/94/47014/47014_prev.jpg?v=1647144936?v=1659772980', 'test1@example.com', '1', '2025-03-11 19:25:59', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (3, 'root', '$2a$10$SBAyKc1FzkwJATF4tqqkRe3iVmRpL1j2dZ5kGELzExynbM10M.DPK', 'root', 'https://q7.itc.cn/q_70/images03/20240320/799723cdfa8e4ce4a10fbdc771db9906.jpeg', 'root@163.com', '1', '2025-03-11 22:21:27', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (4, 'gzz1', '$2a$10$Rjlbv6tByaJj.gnCm2iPlu./I5iFOZAq/4RPHT485WTlkvJqxExbq', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123456@qq.com', '1', '2025-03-14 15:36:21', '2025-04-01 20:58:43');
+INSERT INTO `user` VALUES (5, 'test', '$2a$10$UeK0nco6v/oK7azdapiFY.IKof1a/0VROosz3Fr1l06W1G99An3LS', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '12345@qq.com', '1', '2025-03-17 20:07:08', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (6, 'res', '$2a$10$3HOWykMLPcHXKepH0VqZiO1fmb46wlnt4ZLOH04O6ZsKmi8a2ENte', NULL, 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123@qq.com', '1', '2025-03-17 22:31:49', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (7, 'gzty', '$2a$10$ewuqt4FmMAGGsz014PjKOeyO.KNJrZxmKlRqrhJSmUhzMSw/qMXZS', 'gz', 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', '123456@qq.com', '1', '2025-03-19 17:14:05', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (8, '123', '$2a$10$wGxuL9brZ5w25zf6KT373u0yQf1QEMv/Zv3riVUI372s7pW16g2ru', '123', '', '123@qq.com', '1', '2025-03-22 13:46:32', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (9, '1234', '$2a$10$eY8vp0g4OuLveGYm/bC3ruS6JDeY3p8jIX6hk33KHF1O5lmx/G.Uy', '123', '', '123@qq.com', '1', '2025-03-22 13:47:03', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (10, '234', '$2a$10$YUnbl4LMfUr/GxyKJTIkEurFbYNP./aD.pqRravf1g5POMFZ5TfNK', '234', '', '123@qq.com', '1', '2025-03-22 13:47:22', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (11, '12344', '$2a$10$AC7DU8WnUVECCX3VeHPyquhiF2HyocoEpMaoEvDjR8K.tPyEzCme6', '123456', '', '1234@qq.com', '1', '2025-03-22 13:47:39', '2025-03-31 10:54:51');
+INSERT INTO `user` VALUES (12, 'aaa', '$2a$10$NsHNBl88DnwjcjMlEFI6k.gfPufVnG1214OVRkbUmV9vtJJTVXMYS', '继承人', 'https://cdn.stocksnap.io/img-thumbs/960w/wren-bird_PPLYG23ZRF.jpg', 'asd@qq.com', '2', '2025-03-31 10:32:16', '2025-03-31 11:33:36');
 
 -- ----------------------------
 -- Table structure for user_browse_history

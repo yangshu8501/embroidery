@@ -12,5 +12,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // 配置静态资源访问
         registry.addResourceHandler("/upload/**")
                 .addResourceLocations("file:D:/upload/");
+        // 👇 2. 新增：视频资源映射
+        registry.addResourceHandler("/videos/**")
+                .addResourceLocations("file:D:/upload/videos/");
     }
 }

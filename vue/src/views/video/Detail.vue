@@ -17,6 +17,7 @@
               controls
               :src="video.videoUrl"
               :poster="video.coverImage"
+              @error="handleVideoError"
             >
               您的浏览器不支持 HTML5 视频播放
             </video>
@@ -107,6 +108,10 @@ export default {
     this.loadVideoDetail()
   },
   methods: {
+    // 新增：视频加载失败提示
+    handleVideoError() {
+      this.$message.error('视频加载失败，请检查 public/videos 文件夹中是否有对应视频文件')
+    },
     async loadVideoDetail() {
       try {
         const videoId = this.$route.params.id

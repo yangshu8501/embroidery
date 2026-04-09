@@ -10,7 +10,7 @@ CREATE TABLE `activity_participant` (
   KEY `idx_activity_user` (`activity_id`, `user_id`)
 ) COMMENT '活动参与者表';
 
--- 非遗项目表
+-- 刺绣项目表
 CREATE TABLE `heritage_item` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'ID',
   `name` varchar(100) NOT NULL COMMENT '项目名称',
@@ -28,9 +28,9 @@ CREATE TABLE `heritage_item` (
   PRIMARY KEY (`id`),
   KEY `idx_category` (`category`),
   KEY `idx_region` (`region`)
-) COMMENT='非遗项目表';
+) COMMENT='刺绣项目表';
 
--- 非遗产品表
+-- 刺绣产品表
 CREATE TABLE `heritage_product` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'ID',
   `name` varchar(100) NOT NULL COMMENT '产品名称',
@@ -41,7 +41,7 @@ CREATE TABLE `heritage_product` (
   `images` text COMMENT '产品图片',
   `details` text COMMENT '详细介绍',
   `price` decimal(10,2) NOT NULL COMMENT '价格',
-  `heritage_item` varchar(100) NOT NULL COMMENT '关联非遗项目',
+  `heritage_item` varchar(100) NOT NULL COMMENT '关联刺绣项目',
   `inheritor` varchar(50) NOT NULL COMMENT '制作传承人',
   `materials` varchar(500) DEFAULT NULL COMMENT '材料工艺',
   `stock` int(11) DEFAULT '0' COMMENT '库存',
@@ -53,7 +53,7 @@ CREATE TABLE `heritage_product` (
   KEY `idx_category` (`category`),
   KEY `idx_region` (`region`),
   KEY `idx_heritage_item` (`heritage_item`)
-) COMMENT='非遗产品表';
+) COMMENT='刺绣产品表';
 
 -- 教学视频表
 CREATE TABLE `heritage_video` (
@@ -62,7 +62,7 @@ CREATE TABLE `heritage_video` (
   `description` varchar(500) DEFAULT NULL COMMENT '视频描述',
   `cover_image` varchar(255) DEFAULT NULL COMMENT '封面图片',
   `video_url` varchar(255) NOT NULL COMMENT '视频地址',
-  `heritage_item` varchar(100) NOT NULL COMMENT '关联非遗项目',
+  `heritage_item` varchar(100) NOT NULL COMMENT '关联刺绣项目',
   `inheritor` varchar(50) NOT NULL COMMENT '传承人',
   `category` varchar(50) NOT NULL COMMENT '视频类别',
   `duration` int(11) DEFAULT '0' COMMENT '视频时长(秒)',
@@ -180,17 +180,17 @@ VALUES
  '2024-04-20 09:00:00', '2024-04-21 17:00:00', 30, 25, 
  '苏州工艺美术行业协会', '0512-87654321', '技艺体验', 0),
 
-('非遗文化讲座：龙泉青瓷的前世今生', '探讨龙泉青瓷的历史渊源、工艺特点和现代发展。', 
+('刺绣文化讲座：龙泉青瓷的前世今生', '探讨龙泉青瓷的历史渊源、工艺特点和现代发展。', 
  '/static/images/activities/longquan-lecture.jpg', '浙江省博物馆', 
  '2024-05-01 14:30:00', '2024-05-01 16:30:00', 100, 68, 
  '浙江省非物质文化遗产保护中心', '0571-98765432', '讲座论坛', 0),
 
-('2024年春季非遗文化节', '集中展示各地非遗项目，包括技艺展示、互动体验、文艺演出等。', 
+('2024年春季刺绣文化节', '集中展示各地刺绣项目，包括技艺展示、互动体验、文艺演出等。', 
  '/static/images/activities/festival-spring.jpg', '杭州西湖文化广场', 
  '2024-05-15 09:00:00', '2024-05-20 18:00:00', 1000, 580, 
  '浙江省文化和旅游厅', '0571-12345678', '文化节庆', 0),
 
-('传统戏曲展演周', '邀请多个地方戏曲剧种进行展演，展示非遗戏曲艺术的魅力。', 
+('传统戏曲展演周', '邀请多个地方戏曲剧种进行展演，展示刺绣戏曲艺术的魅力。', 
  '/static/images/activities/opera-week.jpg', '上海大剧院', 
  '2024-06-01 19:30:00', '2024-06-07 21:30:00', 500, 320, 
  '上海市戏剧家协会', '021-87654321', '展览展示', 0);
@@ -201,5 +201,5 @@ INSERT INTO `community_post`
 VALUES
 ('分享一下景泰蓝制作技艺的学习心得', '最近参加了景泰蓝制作技艺的培训班，收获很多...', '分享', 1, 156, 23, 45),
 ('请教龙泉青瓷烧制的问题', '在练习龙泉青瓷烧制过程中遇到了一些困惑...', '提问', 2, 89, 12, 15),
-('建议增加更多非遗技艺的线下交流活动', '希望能有更多机会和其他爱好者面对面交流...', '建议', 3, 234, 45, 78),
-('讨论：如何更好地保护和传承非遗文化', '关于非遗文化保护和传承的一些想法和建议...', '讨论', 4, 312, 67, 92);
+('建议增加更多刺绣技艺的线下交流活动', '希望能有更多机会和其他爱好者面对面交流...', '建议', 3, 234, 45, 78),
+('讨论：如何更好地保护和传承刺绣文化', '关于刺绣文化保护和传承的一些想法和建议...', '讨论', 4, 312, 67, 92);

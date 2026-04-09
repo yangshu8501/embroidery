@@ -17,6 +17,8 @@ public class Post {
     private String title;
     private String content;
     private String category;
+     private String image; //帖子图片
+     private String video;//帖子视频
     private Long authorId;
     private Integer viewCount;
     private Integer replyCount;

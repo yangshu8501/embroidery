@@ -1,5 +1,7 @@
 server:
   port: 8080
+  # 关键：解决内网穿透 Invalid Host header
+  forward-headers-strategy: framework
 #  servlet:
 #    context-path: /api
   tomcat:
@@ -10,7 +12,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/intangible_heritage?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
-    password: root
+    password: 123456
 #
 #  thymeleaf:
 #    cache: false
@@ -22,17 +24,16 @@ spring:
   main:
     allow-circular-references: true
 
-#  mvc:
-#    static-path-pattern: /static/**
-
-#  web:
-#    resources:
-#      static-locations: classpath:/static/
-#      chain:
-#        strategy:
-#          content:
-#            enabled: true
-#            paths: /**
+  # 合并后的 web 配置：同时包含 CORS 和静态资源
+  web:
+    cors:
+      allowed-origins: "*"
+      allowed-methods: "*"
+      allowed-headers: "*"
+      allow-credentials: true
+      max-age: 3600
+    resources:
+      static-locations: file:D:/upload/
 
 # 配置文件上传
   servlet:
@@ -41,12 +42,9 @@ spring:
       max-file-size: 500MB
       max-request-size: 500MB
 
-# 配置静态资源访问
+# 配置静态资源访问路径
   mvc:
     static-path-pattern: /upload/**
-  web:
-    resources:
-      static-locations: file:D:/upload/
 
 jwt:
   secret: gzzfy
@@ -61,4 +59,10 @@ mybatis-plus:
       id-type: auto
       logic-delete-field: deleted
       logic-delete-value: 1
-      logic-not-delete-value: 0 
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.heritage: debug
+    org.mybatis: debug
+    org.springframework.web: debug

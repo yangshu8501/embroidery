@@ -36,7 +36,7 @@ public class AdminProductController {
             @RequestParam(defaultValue = "1") Long userId) {
 
         IPage<Product> pageResult = productService.newSearchAdminProducts(keyword, category, region, sort, page, pageSize,userId);
-        List<String> categories = Arrays.asList("工艺品", "家居饰品", "茶具", "首饰", "服饰", "文具");
+        List<String> categories = Arrays.asList("工艺品","服饰","日用品","家居饰品","手拿包", "香囊");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         Map<String, Object> data = new HashMap<>();
@@ -73,7 +73,7 @@ public class AdminProductController {
             return Result.error(400, "产品地区不能为空");
         }
         if (product.getHeritageItem() == null || product.getHeritageItem().trim().isEmpty()) {
-            return Result.error(400, "非遗项目不能为空");
+            return Result.error(400, "刺绣项目不能为空");
         }
 
         boolean success = productService.save(product);
@@ -99,7 +99,7 @@ public class AdminProductController {
             return Result.error(400, "产品地区不能为空");
         }
         if (product.getHeritageItem() == null || product.getHeritageItem().trim().isEmpty()) {
-            return Result.error(400, "非遗项目不能为空");
+            return Result.error(400, "刺绣项目不能为空");
         }
 
         product.setId(id);

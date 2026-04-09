@@ -18,11 +18,16 @@ public class Inheritor {
     private String gender;
     private String region;
     private String heritageItem;
-    private String title; // 称号：如"国家级非遗传承人"
+    private String title; // 称号：如"国家级刺绣传承人"
     private String description;
     private String achievement; // 主要成就
     private String contact; // 联系方式
     private Integer status;
+    private String artschool;        // 技艺流派
+    private String representativeworks; // 代表作品
+    private String inheritcontext;   // 传承脉络
+    private String teachingexperience; // 教学经历
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")

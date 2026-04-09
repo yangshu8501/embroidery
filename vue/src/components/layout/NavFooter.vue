@@ -42,7 +42,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2025 非遗文化传承平台..</p>
+        <p>© 2025 刺绣文化传承平台..</p>
       </div>
     </div>
   </div>

@@ -16,6 +16,7 @@ public class Comment {
     private Long id;
     private Long postId;
     private Long authorId;
+    private Long heritageId; // 新增：关联刺绣ID（关键）
     private String content;
     private Long parentId; // 父评论ID，用于回复功能
     private Integer likeCount;

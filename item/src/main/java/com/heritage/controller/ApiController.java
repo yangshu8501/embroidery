@@ -7,6 +7,7 @@ import com.heritage.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-//@CrossOrigin(origins = "*", allowCredentials = "true")
+// @CrossOrigin(origins = "*", allowCredentials = "true")
+@CrossOrigin(originPatterns = "http://localhost:8081", allowCredentials = "true") // 正确写法
 public class ApiController {
 
     private final CulturalActivityService activityService;
@@ -35,7 +37,7 @@ public class ApiController {
         return Result.success(data);
     }
 
-    // 非遗项目列表
+    // 刺绣项目列表
     @GetMapping("/heritage")
     public Result<Map<String, Object>> getHeritageList(
             @RequestParam(required = false) String keyword,
@@ -45,7 +47,7 @@ public class ApiController {
             @RequestParam(defaultValue = "1") Integer page) {
         
         IPage<HeritageItem> pageResult = heritageItemService.searchItems(keyword, category, region, sort, page, 12);
-        List<String> categories = Arrays.asList("传统技艺", "传统美术", "传统音乐", "传统舞蹈", "传统戏剧", "传统体育");
+        List<String> categories = Arrays.asList("苏绣（江苏苏州）","湘绣（湖南长沙）","粤绣（广东广州）","蜀绣（四川成都）");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
         Map<String, Object> data = new HashMap<>();
         data.put("items", pageResult.getRecords());
@@ -57,14 +59,40 @@ public class ApiController {
         return Result.success(data);
     }
 
-    // 非遗项目详情
+    @GetMapping("/heritage/hot")
+    public Result<List<HeritageItem>> getHotHeritage() {
+        // 调用service层获取热门刺绣列表（建议返回8-10条）
+        List<HeritageItem> hotItems = heritageItemService.getHotItems(8);
+        // 返回成功结果，格式与前端预期一致
+        return Result.success(hotItems);
+    }
+
+    // 刺绣项目详情
     @GetMapping("/heritage/{id}")
     public Result<HeritageItem> getHeritageDetail(@PathVariable Long id) {
         HeritageItem item = heritageItemService.getById(id);
         if (item == null) {
-            return Result.error(404, "非遗项目不存在");
+            return Result.error(404, "刺绣项目不存在");
         }
         return Result.success(item);
+    }
+
+    // 刺绣项目评论列表（新增）
+    @GetMapping("/heritage/{id}/comments")
+    public Result<Map<String, Object>> getHeritageComments(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size) {
+        try {
+            IPage<Comment> pageResult = communityService.getCommentsByHeritageId(id, page, size);
+            Map<String, Object> data = new HashMap<>();
+            data.put("comments", pageResult.getRecords());
+            data.put("total", pageResult.getTotal());
+            data.put("pages", pageResult.getPages());
+            return Result.success(data);
+        } catch (Exception e) {
+            return Result.error(500, "评论加载失败：" + e.getMessage());
+        }
     }
 
     // 传承人列表
@@ -119,7 +147,7 @@ public class ApiController {
             @RequestParam(defaultValue = "1") Integer page) {
 
         IPage<Product> pageResult = productService.searchProducts(keyword, category, region, sort, page, 12);
-        List<String> categories = Arrays.asList("工艺品", "家居饰品", "茶具", "首饰", "服饰", "文具");
+        List<String> categories = Arrays.asList("工艺品","服饰","日用品","家居饰品","手拿包", "香囊");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         Map<String, Object> data = new HashMap<>();
@@ -156,7 +184,7 @@ public class ApiController {
             return Result.error(400, "产品地区不能为空");
         }
         if (product.getHeritageItem() == null || product.getHeritageItem().trim().isEmpty()) {
-            return Result.error(400, "非遗项目不能为空");
+            return Result.error(400, "刺绣项目不能为空");
         }
         User currentUser = userService.getCurrentUser();
         if (currentUser == null) {
@@ -183,7 +211,7 @@ public class ApiController {
             return Result.error("请先登录");
         }
         IPage<ProductOrder> pageResult = productOrderService.searchByUserId(currentUser.getId(), 1, sort, page, 12);
-        List<String> categories = Arrays.asList("工艺品", "家居饰品", "茶具", "首饰", "服饰", "文具");
+        List<String> categories = Arrays.asList("工艺品","服饰","日用品","家居饰品","手拿包", "香囊");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         Map<String, Object> data = new HashMap<>();
@@ -291,21 +319,31 @@ public class ApiController {
     // 帖子详情
     @GetMapping("/community/posts/{id}")
     public Result<Map<String, Object>> getPostDetail(@PathVariable Long id) {
-        Post post = communityService.getPostById(id);
-        if (post == null) {
-            return Result.error(404, "帖子不存在");
+        try {
+            Post post = communityService.getPostById(id);
+            if (post == null) {
+                return Result.error(404, "帖子不存在");
+            }
+
+            // 增加浏览次数（判空避免空指针）
+            communityService.incrementViewCount(id);
+
+            // 获取评论列表（兜底处理，避免空指针导致500）
+            List<Comment> comments;
+            try {
+                comments = communityService.getCommentsByPostId(id);
+            } catch (Exception e) {
+                comments = new ArrayList<>(); // 评论查询失败时返回空列表
+            }
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("post", post);
+            data.put("comments", comments);
+
+            return Result.success(data);
+        } catch (Exception e) {
+            // 全局捕获异常，避免返回500
+            return Result.error(500, "帖子加载失败：" + e.getMessage());
         }
-
-        // 增加浏览次数
-        communityService.incrementViewCount(id);
-
-        // 获取评论列表
-        List<Comment> comments = communityService.getCommentsByPostId(id);
-
-        Map<String, Object> data = new HashMap<>();
-        data.put("post", post);
-        data.put("comments", comments);
-
-        return Result.success(data);
     }
 } 

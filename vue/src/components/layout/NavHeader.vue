@@ -10,12 +10,16 @@
       <div class="nav-center">
         <el-menu mode="horizontal" :router="true" :default-active="activeMenu">
           <el-menu-item index="/">首页</el-menu-item>
-          <el-menu-item index="/inheritor">非遗传承人</el-menu-item>
-          <el-menu-item index="/heritage">非遗文化</el-menu-item>
-          <el-menu-item index="/product">非遗产品</el-menu-item>
-          <el-menu-item index="/video">非遗教学</el-menu-item>
+          <el-menu-item index="/inheritor">刺绣传承人</el-menu-item>
+          <el-menu-item index="/heritage">刺绣文化</el-menu-item>
+          <el-menu-item index="/product">刺绣产品</el-menu-item>
+          <el-menu-item index="/video">刺绣教学</el-menu-item>
           <el-menu-item index="/events">活动资讯</el-menu-item>
           <el-menu-item index="/community">交流社区</el-menu-item>
+          <!-- ========== 新增：管理员后台入口（仅管理员可见） ========== -->
+          <el-menu-item v-if="isAdmin" index="/admin" class="admin-menu-item">
+            管理员后台
+          </el-menu-item>
         </el-menu>
       </div>
 
@@ -27,8 +31,8 @@
               <span class="username">{{ user.username }}</span>
             </span>
             <el-dropdown-menu slot="dropdown">
-              <!-- <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-              <el-dropdown-item command="messages">消息中心</el-dropdown-item>-->
+              <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+              <el-dropdown-item command="messages">对话中心</el-dropdown-item>
               <el-dropdown-item command="proOrder">我的订单</el-dropdown-item> 
               <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
             </el-dropdown-menu>
@@ -53,6 +57,11 @@ export default {
     ...mapGetters(['isAuthenticated']),
     activeMenu() {
       return this.$route.path
+    },
+    // ========== 新增：判断是否是管理员（ID=1） ==========
+    isAdmin() {
+      // 已登录 + 用户ID为1 才显示管理员入口
+      return this.isAuthenticated && this.user && this.user.id === 1
     }
   },
   methods: {
@@ -136,4 +145,14 @@ export default {
   height: 60px;
   line-height: 60px;
 }
-</style> 
+
+/* ========== 新增：管理员入口样式（标红突出） ========== */
+.admin-menu-item {
+  color: #e64340 !important;
+  font-weight: bold;
+}
+/* 鼠标悬浮时的样式 */
+.admin-menu-item:hover {
+  background-color: #fef2f2 !important;
+}
+</style>

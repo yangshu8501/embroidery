@@ -1,28 +1,30 @@
 <template>
   <div class="inheritor-list">
-    <!-- 页面头部横幅 -->
+    <!-- 页面头部横幅：统一背景图+优化布局 -->
     <div class="inheritor-banner">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-md-6">
-            <h1 class="banner-title">非遗传承人名录</h1>
+      <div class="banner-mask"></div> <!-- 柔光遮罩 -->
+      <div class="container h-100">
+        <div class="row h-100 align-items-center">
+          <div class="col-lg-6 col-md-8 banner-content">
+            <h1 class="banner-title">刺绣传承人名录</h1>
             <p class="banner-subtitle">匠心传承，守护文化之魂</p>
           </div>
-          <div class="col-md-6">
+          <div class="col-lg-6 col-md-8 offset-lg-0 offset-md-2 search-col">
             <div class="search-form">
-              <div class="input-group">
-                <el-input
-                  v-model="searchForm.keyword"
-                  placeholder="搜索传承人..."
-                  class="form-control form-control-lg"
-                  @keyup.enter="handleSearch"
-                >
-                  <template #append>
-                    <el-button @click="handleSearch" slot="append" icon="el-icon-search">
-                    </el-button>
-                  </template>
-                </el-input>
-              </div>
+              <el-input
+                v-model="searchForm.keyword"
+                placeholder="搜索传承人..."
+                class="form-control-lg"
+                @keyup.enter="handleSearch"
+                size="large"
+                prefix-icon="el-icon-search"
+              >
+                <template #append>
+                  <el-button type="primary" @click="handleSearch">
+                    搜索
+                  </el-button>
+                </template>
+              </el-input>
             </div>
           </div>
         </div>
@@ -37,14 +39,11 @@
             <div class="filter-icon">
               <el-icon><Location /></el-icon>
             </div>
-            <el-select v-model="searchForm.region" placeholder="所有地区" @change="handleSearch">
+            <el-select v-model="searchForm.region" placeholder="所有地区" @change="handleSearch" clearable>
               <el-option label="所有地区" value=""></el-option>
-              <el-option
-                v-for="region in regions"
-                :key="region"
-                :label="region"
-                :value="region"
-              ></el-option>
+              <el-option label="华东地区" value="华东地区"></el-option>
+              <el-option label="西南地区" value="西南地区"></el-option>
+              <el-option label="中南地区" value="中南地区"></el-option>
             </el-select>
           </div>
           
@@ -52,7 +51,7 @@
             <div class="filter-icon">
               <el-icon><Trophy /></el-icon>
             </div>
-            <el-select v-model="searchForm.title" placeholder="所有级别" @change="handleSearch">
+            <el-select v-model="searchForm.title" placeholder="所有级别" @change="handleSearch" clearable>
               <el-option label="所有级别" value=""></el-option>
               <el-option label="国家级传承人" value="国家级"></el-option>
               <el-option label="省级传承人" value="省级"></el-option>
@@ -64,7 +63,7 @@
             <div class="filter-icon">
               <el-icon><Sort /></el-icon>
             </div>
-            <el-select v-model="searchForm.sort" placeholder="排序方式" @change="handleSearch">
+            <el-select v-model="searchForm.sort" placeholder="排序方式" @change="handleSearch" clearable>
               <el-option label="最新加入" value="latest"></el-option>
               <el-option label="年龄排序" value="age"></el-option>
               <el-option label="姓名排序" value="name"></el-option>
@@ -85,14 +84,15 @@
           <!-- 卡片头部 -->
           <div class="card-header">
             <el-image
-              :src="inheritor.avatar || '/static/images/default-avatar.jpg'"
+              :src="inheritor.avatar || '/images/default-avatar.jpg'"
               :alt="inheritor.name"
               class="inheritor-avatar"
               fit="cover"
+              fallback-src="/images/default-avatar.jpg"
             ></el-image>
             <div class="header-content">
               <h3 class="inheritor-name">{{ inheritor.name }}</h3>
-              <div class="inheritor-title">{{ inheritor.title }}</div>
+              <div class="inheritor-title">{{ inheritor.title }}传承人</div>
             </div>
           </div>
           
@@ -144,10 +144,10 @@
           </div>
         </el-card>
       </div>
-      <el-empty v-else description="暂无数据"></el-empty>
+      <el-empty v-else description="暂无数据" :image-size="100"></el-empty>
 
       <!-- 分页控件 -->
-      <div class="mt-4 mb-5" v-if="total > 0">
+      <div class="mt-4 mb-5 pagination-container" v-if="total > 0">
         <el-pagination
           v-model:current-page="currentPage"
           v-model:page-size="pageSize"
@@ -163,17 +163,15 @@
 </template>
 
 <script>
-
 export default {
   name: 'InheritorList',
-
   data() {
     return {
       inheritors: [],
       total: 0,
       currentPage: 1,
       pageSize: 12,
-      regions: [], // 将从后端获取
+      regions: [], // 已内置，无需接口
       searchForm: {
         keyword: '',
         region: '',
@@ -183,18 +181,9 @@ export default {
     }
   },
   created() {
-    this.loadRegions()
     this.loadInheritors()
   },
   methods: {
-    async loadRegions() {
-      try {
-        const response = await this.$http.get('/regions')
-        this.regions = response.data.data.regions
-      } catch (error) {
-        this.$message.error('加载地区列表失败')
-      }
-    },
     async loadInheritors() {
       try {
         const params = {
@@ -226,76 +215,131 @@ export default {
 </script>
 
 <style scoped>
-.inheritor-banner {
-  background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('/static/images/banner-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  padding: 80px 0;
-  color: white;
-  margin-bottom: 40px;
-  position: relative;
-  overflow: hidden;
+/* 全局样式 */
+.inheritor-list {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  overflow-x: hidden;
 }
 
+/* 1. 横幅核心：替换为指定背景图 */
+.inheritor-banner {
+  background: url('/images/bj-cx1.png') no-repeat center center;
+  background-size: contain;
+  height: 500px;
+  background-color: #f5f5f5; 
+  position: relative;
+  margin-bottom: 0;
+}
+
+/* 渐变遮罩：保证文字可读性 */
 .inheritor-banner::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(circle at center, rgba(64, 158, 255, 0.2) 0%, rgba(0, 0, 0, 0) 70%);
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.2));
+  z-index: 1;
+}
+
+
+/* 柔光遮罩：让文字更清晰 */
+.banner-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, rgba(20, 20, 20, 0.55), rgba(50, 50, 50, 0.3));
+  z-index: 1;
+}
+
+/* 容器垂直居中 */
+.container.h-100 {
+  height: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.row.h-100 {
+  height: 100%;
+  align-items: center;
+}
+
+/* 文字区域：左对齐+配色优化 */
+.banner-content {
+  padding-left: 10%;
+  padding-top: 10%;
 }
 
 .banner-title {
-  font-size: 3rem;
-  font-weight: 800;
+  font-size: 3.5rem;
+  font-weight: 900;
   margin-bottom: 1.5rem;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  color: #FFFAF0; /* 暖白色，和背景仙鹤呼应 */
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  letter-spacing: 2px;
   position: relative;
+  padding-bottom: 15px;
+}
+
+/* 标题装饰线 */
+.banner-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 4px;
+  background: #409EFF;
+  border-radius: 2px;
 }
 
 .banner-subtitle {
-  font-size: 1.3rem;
-  opacity: 0.95;
-  font-weight: 300;
-  position: relative;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #E0F7FF; /* 浅灰蓝，增加层次感 */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* 搜索框区域 */
+.search-col {
+  margin-top: 160px;
 }
 
 .search-form {
+  max-width: 800px;
+  margin: -75px auto 40px;
+  padding: 0 20px;
   position: relative;
-  max-width: 600px;
-  margin: 0 auto;
+  z-index: 3;
 }
 
 .search-form :deep(.el-input__wrapper) {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   padding: 4px;
   background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  height: 50px;
 }
 
 .search-form :deep(.el-input__inner) {
-  height: 48px;
   font-size: 1.1rem;
 }
 
-.search-form :deep(.el-input-group__append) {
-  padding: 0;
+.search-form :deep(.el-button--primary) {
+  border-radius: 8px;
+  height: 42px;
+  margin-right: 4px;
 }
 
-.search-form :deep(.el-button) {
-  height: 48px;
-  width: 60px;
-  font-size: 1.2rem;
-  border: none;
-}
-
+/* 2. 筛选区域样式 */
 .filter-section {
-  margin-bottom: 40px;
-  background: #fff;
+  background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  padding: 20px;
+  padding: 24px;
 }
 
 .filter-container {
@@ -311,16 +355,20 @@ export default {
   flex: 1;
   min-width: 200px;
   transition: transform 0.3s ease;
+  background: #f9fafb;
+  padding: 12px 16px;
+  border-radius: 12px;
 }
 
 .filter-item:hover {
   transform: translateY(-2px);
+  background: #f0f7ff;
 }
 
 .filter-icon {
   margin-right: 12px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   background: #f0f7ff;
   display: flex;
@@ -337,21 +385,26 @@ export default {
   color: white;
 }
 
+/* 3. 传承人列表样式 */
 .inheritor-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 25px;
   margin-bottom: 40px;
 }
 
 .inheritor-card {
   overflow: hidden;
-  transition: all 0.3s;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   height: 100%;
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .inheritor-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
 }
 
 .card-header {
@@ -370,6 +423,7 @@ export default {
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   border: 3px solid white;
   transition: all 0.3s;
+  background-color: #f8f9fa;
 }
 
 .inheritor-card:hover .inheritor-avatar {
@@ -416,15 +470,7 @@ export default {
   gap: 5px;
   padding: 0 10px;
   height: 28px;
-}
-
-.card-tags :deep(.el-tag i) {
-  font-size: 0.8rem;
-}
-
-.card-tags :deep(.el-icon) {
-  margin-right: 4px;
-  font-size: 14px;
+  border-radius: 4px;
 }
 
 .card-content {
@@ -473,24 +519,21 @@ export default {
   background-color: #fafafa;
 }
 
-.button-icon {
-  margin-left: 8px;
-  transition: transform 0.3s;
+.card-footer :deep(.el-button--primary) {
+  border-radius: 20px;
+  padding: 8px 24px;
+  transition: all 0.3s;
 }
 
-.card-footer :deep(.el-button:hover .button-icon) {
-  transform: translateX(3px);
-}
-
-.card-footer :deep(.el-button .el-icon) {
-  margin-left: 4px;
-  transition: transform 0.3s;
+.card-footer :deep(.el-button:hover) {
+  background-color: #66b1ff;
 }
 
 .card-footer :deep(.el-button:hover .el-icon) {
   transform: translateX(3px);
 }
 
+/* 4. 下拉框样式 */
 :deep(.el-select) {
   flex: 1;
   min-width: 0;
@@ -501,6 +544,7 @@ export default {
   border: 1px solid #e0e5ed;
   border-radius: 8px;
   transition: all 0.3s ease;
+  height: 44px;
 }
 
 :deep(.el-select .el-input__wrapper:hover) {
@@ -512,9 +556,15 @@ export default {
   box-shadow: 0 0 0 1px #409EFF inset !important;
 }
 
+/* 5. 分页样式 */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px !important;
+}
+
 :deep(.el-pagination) {
   justify-content: center;
-  margin-top: 40px;
 }
 
 :deep(.el-pagination .el-pagination__total) {
@@ -544,4 +594,30 @@ export default {
   background: #409EFF;
   color: white;
 }
-</style> 
+
+/* 6. 响应式适配 */
+@media (max-width: 768px) {
+  .inheritor-banner {
+    height: 400px;
+  }
+  .banner-title {
+    font-size: 2.5rem;
+  }
+  .banner-subtitle {
+    font-size: 1.2rem;
+  }
+  .search-col {
+    margin-top: 30px;
+    padding: 0 15px;
+  }
+  .filter-container {
+    gap: 15px;
+  }
+  .filter-item {
+    min-width: 100%;
+  }
+  .inheritor-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

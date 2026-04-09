@@ -23,7 +23,7 @@
                 fit="cover"
               ></el-image>
               <h2 class="profile-name">{{ inheritor.name }}</h2>
-              <span class="profile-title">{{ inheritor.title }}</span>
+              <span class="profile-title">{{ inheritor.title }}传承人</span>
             </div>
             <div class="profile-info">
               <div class="info-item">
@@ -57,6 +57,38 @@
             <section class="detail-section">
               <h3>个人简介</h3>
               <p class="detail-text">{{ inheritor.description }}</p>
+            </section>
+            
+            <!-- 技艺流派 -->
+            <section class="detail-section">
+              <h3>技艺流派</h3>
+              <p class="detail-text">
+                {{ inheritor.artschool || '该传承人暂未填写技艺流派' }}
+              </p>
+            </section>
+
+            <!-- 代表作品 -->
+            <section class="detail-section">
+              <h3>代表作品</h3>
+              <p class="detail-text">
+                {{ inheritor.representativeworks || '该传承人暂未填写代表作品' }}
+              </p>
+            </section>
+
+            <!-- 传承脉络 -->
+            <section class="detail-section">
+              <h3>传承脉络</h3>
+              <p class="detail-text">
+                {{ inheritor.inheritcontext || '该传承人暂未填写传承脉络' }}
+              </p>
+            </section>
+
+            <!-- 教学经历 -->
+            <section class="detail-section">
+              <h3>教学经历</h3>
+              <p class="detail-text">
+                {{ inheritor.teachingexperience || '该传承人暂未填写教学经历' }}
+              </p>
             </section>
             
             <!-- 主要成就 -->
@@ -99,7 +131,12 @@ export default {
         heritageItemDescription: '',
         description: '',
         achievement: '',
-        contact: ''
+        contact: '',
+        // 新增字段
+        artschool: '',
+        representativeworks: '',
+        inheritcontext: '',
+        teachingexperience: ''
       }
     }
   },
@@ -365,4 +402,4 @@ export default {
   font-size: 1.05rem;
   margin: 0;
 }
-</style> 
+</style>

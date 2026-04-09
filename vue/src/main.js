@@ -11,7 +11,7 @@ Vue.config.productionTip = false
 
 // 配置axios
 axios.defaults.baseURL = '/api'
-axios.defaults.withCredentials = false // 明确设置为false
+axios.defaults.withCredentials = false 
 
 axios.interceptors.request.use(config => {
   const token = localStorage.getItem('token')

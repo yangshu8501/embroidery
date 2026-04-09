@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -71,11 +72,45 @@ public class CommunityServiceImpl extends ServiceImpl<PostMapper, Post> implemen
 
     @Override
     public Post getPostById(Long id) {
-        Post post = getById(id);
-        if (post != null) {
-            User author = userService.getById(post.getAuthorId());
-            post.setAuthor(author);
+        // 1. 校验参数：返回默认数据，不抛异常
+        if (id == null || id <= 0) {
+            Post defaultPost = new Post();
+            defaultPost.setId(id);
+            defaultPost.setTitle("帖子ID无效");
+            defaultPost.setContent("请传入合法的帖子ID");
+            User defaultUser = new User();
+            defaultUser.setNickname("系统提示");
+            defaultUser.setAvatar("/default-avatar.jpg");
+            defaultPost.setAuthor(defaultUser);
+            return defaultPost;
         }
+
+        // 2. 查询帖子：不存在则返回默认数据
+        Post post = getById(id);
+        if (post == null) {
+            Post defaultPost = new Post();
+            defaultPost.setId(id);
+            defaultPost.setTitle("该帖子不存在");
+            defaultPost.setContent("暂无该帖子的相关数据");
+            User defaultUser = new User();
+            defaultUser.setNickname("未知用户");
+            defaultUser.setAvatar("/default-avatar.jpg");
+            defaultPost.setAuthor(defaultUser);
+            return defaultPost;
+        }
+
+        // 3. 处理作者信息（防止空指针）
+        User defaultUser = new User();
+        defaultUser.setNickname("未知用户");
+        defaultUser.setAvatar("/default-avatar.jpg");
+
+        if (post.getAuthorId() != null) {
+            User author = userService.getById(post.getAuthorId());
+            post.setAuthor(author != null ? author : defaultUser);
+        } else {
+            post.setAuthor(defaultUser);
+        }
+
         return post;
     }
 
@@ -90,15 +125,35 @@ public class CommunityServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     }
 
     @Override
-    public void deletePost(Long id) {
-        removeById(id);
+    @Transactional // 事务注解：确保删除帖子和更新回复数原子性
+    public void deletePost(Long postId, Long userId) {
+        // 1. 查询帖子是否存在
+        Post post = getById(postId);
+        if (post == null) {
+            throw new RuntimeException("帖子不存在，无法删除");
+        }
+        
+        // 2. 权限校验：只有帖子作者能删除
+        if (!post.getAuthorId().equals(userId)) {
+            throw new RuntimeException("无权限删除该帖子（仅作者可删）");
+        }
+        
+        // 3. 先删除该帖子下的所有评论（级联删除，避免数据库残留）
+        LambdaQueryWrapper<Comment> commentWrapper = new LambdaQueryWrapper<>();
+        commentWrapper.eq(Comment::getPostId, postId);
+        commentMapper.delete(commentWrapper);
+        
+        // 4. 最后删除帖子本身
+        removeById(postId);
     }
 
     @Override
     public void incrementViewCount(Long id) {
         Post post = getById(id);
         if (post != null) {
-            post.setViewCount(post.getViewCount() + 1);
+            // post.setViewCount(post.getViewCount() + 1);
+            // 若 viewCount 为 null，默认赋值 0，再加 1
+            post.setViewCount(post.getViewCount() == null ? 1 : post.getViewCount() + 1);
             updateById(post);
         }
     }
@@ -112,7 +167,8 @@ public class CommunityServiceImpl extends ServiceImpl<PostMapper, Post> implemen
         // 更新帖子回复数
         Post post = getById(comment.getPostId());
         if (post != null) {
-            post.setReplyCount(post.getReplyCount() + 1);
+            // post.setReplyCount(post.getReplyCount() + 1);
+            post.setReplyCount(post.getReplyCount() == null ? 1 : post.getReplyCount() + 1);
             updateById(post);
         }
     }
@@ -121,16 +177,27 @@ public class CommunityServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     public List<Comment> getCommentsByPostId(Long postId) {
         LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(Comment::getPostId, postId)
-                .orderByDesc(Comment::getCreateTime);
+            .orderByDesc(Comment::getCreateTime);
         
         List<Comment> allComments = commentMapper.selectList(wrapper);
         Map<Long, Comment> commentMap = new HashMap<>();
         List<Comment> rootComments = new ArrayList<>();
         
-        // 填充作者信息
+        // 填充作者信息（加判空！）
         for (Comment comment : allComments) {
-            User author = userService.getById(comment.getAuthorId());
-            comment.setAuthor(author);
+            // 👇 关键修复：authorId 为 null 或查不到用户时，设为默认用户
+            if (comment.getAuthorId() != null) {
+                User author = userService.getById(comment.getAuthorId());
+                if (author == null) {
+                    author = new User();
+                    author.setNickname("未知用户");
+                }
+                comment.setAuthor(author);
+            } else {
+                User defaultUser = new User();
+                defaultUser.setNickname("匿名用户");
+                comment.setAuthor(defaultUser);
+            }
             comment.setReplies(new ArrayList<>());
             commentMap.put(comment.getId(), comment);
             
@@ -150,20 +217,75 @@ public class CommunityServiceImpl extends ServiceImpl<PostMapper, Post> implemen
     }
 
     @Override
-    @Transactional
-    public void deleteComment(Long id) {
-        Comment comment = commentMapper.selectById(id);
-        if (comment != null) {
-            // 更新帖子回复数
-            Post post = getById(comment.getPostId());
-            if (post != null) {
-                post.setReplyCount(post.getReplyCount() - 1);
-                updateById(post);
+    public IPage<Comment> getCommentsByHeritageId(Long heritageId, Integer page, Integer size) {
+        try {
+            // 1. 先判空，避免 null 传入 SQL
+            if (heritageId == null || heritageId <= 0) {
+                Page<Comment> emptyPage = new Page<>(page, size);
+                emptyPage.setRecords(new ArrayList<>());
+                emptyPage.setTotal(0);
+                return emptyPage;
             }
-            
-            // 删除评论
-            commentMapper.deleteById(id);
+
+            // 2. 构建查询条件
+            Page<Comment> pageParam = new Page<>(page, size);
+            LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+            wrapper.eq(Comment::getHeritageId, heritageId)
+                .orderByDesc(Comment::getCreateTime);
+
+            IPage<Comment> commentPage = commentMapper.selectPage(pageParam, wrapper);
+
+            // 3. 填充作者信息（加完整判空！）
+            for (Comment comment : commentPage.getRecords()) {
+                if (comment.getAuthorId() != null) {
+                    User author = userService.getById(comment.getAuthorId());
+                    // 查不到用户时，设为默认用户
+                    if (author == null) {
+                        author = new User();
+                        author.setNickname("未知用户");
+                    }
+                    comment.setAuthor(author);
+                } else {
+                    // authorId 为 null 时，设为匿名用户
+                    User defaultUser = new User();
+                    defaultUser.setNickname("匿名用户");
+                    comment.setAuthor(defaultUser);
+                }
+            }
+            return commentPage;
+        } catch (Exception e) {
+            // 兜底：任何异常都返回空列表，避免 500
+            Page<Comment> emptyPage = new Page<>(page, size);
+            emptyPage.setRecords(new ArrayList<>());
+            emptyPage.setTotal(0);
+            return emptyPage;
         }
+    }
+
+
+    @Override
+    @Transactional
+    public void deleteComment(Long commentId, Long userId) {
+        // 1. 查询评论是否存在
+        Comment comment = commentMapper.selectById(commentId);
+        if (comment == null) {
+            throw new RuntimeException("评论不存在，无法删除");
+        }
+        
+        // 2. 权限校验：只有评论作者能删除
+        if (!comment.getAuthorId().equals(userId)) {
+            throw new RuntimeException("无权限删除该评论（仅作者可删）");
+        }
+        
+        // 3. 更新帖子回复数（减1）
+        Post post = getById(comment.getPostId());
+        if (post != null) {
+            post.setReplyCount(Math.max(0, post.getReplyCount() - 1)); // 避免回复数为负数
+            updateById(post);
+        }
+        
+        // 4. 删除评论本身
+        commentMapper.deleteById(commentId);
     }
 
     @Override

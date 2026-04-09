@@ -1,6 +1,5 @@
 <template>
   <div class="activity-detail">
-    <!-- 面包屑导航 -->
     <div class="breadcrumb-container">
       <el-breadcrumb separator="/">
         <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
@@ -10,9 +9,7 @@
     </div>
 
     <el-row :gutter="20" class="mt-4">
-      <!-- 左侧主要内容 -->
       <el-col :span="16">
-        <!-- 活动封面 -->
         <div class="activity-cover-card">
           <img :src="activity.coverImage || '/static/images/activity-default.jpg'" 
                :alt="activity.title" 
@@ -20,9 +17,18 @@
           <div class="activity-status-badge" :class="getStatusClass(activity.status)">
             {{ getStatusText(activity.status) }}
           </div>
+          <el-button
+            type="danger"
+            icon="el-icon-delete"
+            size="small"
+            round
+            class="delete-btn"
+            @click="deleteActivity"
+          >
+            删除活动
+          </el-button>
         </div>
 
-        <!-- 活动信息 -->
         <el-card class="activity-detail-card">
           <h1 class="activity-title">{{ activity.title }}</h1>
           <div class="activity-meta">
@@ -60,9 +66,7 @@
         </el-card>
       </el-col>
 
-      <!-- 右侧信息 -->
       <el-col :span="8">
-        <!-- 报名信息卡片 -->
         <el-card class="signup-card">
           <div slot="header">
             <span>报名参与</span>
@@ -102,7 +106,6 @@
           </div>
         </el-card>
 
-        <!-- 温馨提示 -->
         <el-card class="notice-card">
           <div slot="header">
             <span>温馨提示</span>
@@ -161,6 +164,26 @@ export default {
         this.$message.error('加载活动详情失败')
       }
     },
+
+    // ✅ 核心修复：去掉手动的 /api，避免重复拼接
+    async deleteActivity() {
+      this.$confirm('确定要删除该活动吗？删除后无法恢复', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          await this.$http.delete(`/activities/${this.activity.id}`)
+          this.$message.success('删除成功！')
+          this.$router.push('/events')
+        } catch (e) {
+          this.$message.error('删除失败')
+        }
+      }).catch(() => {
+        this.$message.info('已取消删除')
+      })
+    },
+
     formatTime(time) {
       return moment(time).format('YYYY-MM-DD HH:mm')
     },
@@ -249,6 +272,13 @@ export default {
   border-radius: 4px;
   color: #fff;
   font-weight: bold;
+}
+
+.delete-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
 }
 
 .status-upcoming {
@@ -350,4 +380,4 @@ export default {
   left: 0;
   color: #409EFF;
 }
-</style> 
+</style>

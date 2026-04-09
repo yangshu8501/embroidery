@@ -77,7 +77,7 @@ public class AdminTeacherController {
             return Result.error(2025, "视频类别不能为空");
         }
         if (video.getHeritageItem() == null || video.getHeritageItem().trim().isEmpty()) {
-            return Result.error(2025, "非遗项目不能为空");
+            return Result.error(2025, "刺绣项目不能为空");
         }
         if (video.getInheritor() == null || video.getInheritor().trim().isEmpty()) {
             return Result.error(2025, "传承人不能为空");
@@ -122,7 +122,7 @@ public class AdminTeacherController {
             return Result.error(2025, "视频类别不能为空");
         }
         if (video.getHeritageItem() == null || video.getHeritageItem().trim().isEmpty()) {
-            return Result.error(2025, "非遗项目不能为空");
+            return Result.error(2025, "刺绣项目不能为空");
         }
         if (video.getInheritor() == null || video.getInheritor().trim().isEmpty()) {
             return Result.error(2025, "传承人不能为空");

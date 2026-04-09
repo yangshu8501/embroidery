@@ -68,15 +68,28 @@
       <el-col :span="6">
         <!-- 侧边栏 -->
 
+        <!-- 热门话题模块（新增，配合hotTopics数据） -->
+        <el-card class="sidebar-card" v-if="hotTopics.length > 0">
+          <div slot="header">
+            <span>热门话题</span>
+          </div>
+          <ul class="topic-list">
+            <li v-for="topic in hotTopics" :key="topic.id">
+              <a href="javascript:;">{{ topic.title }}</a>
+              <span class="topic-count">{{ topic.count }}条讨论</span>
+            </li>
+          </ul>
+        </el-card>
+
         <el-card class="sidebar-card">
           <div slot="header">
             <span>社区公告</span>
           </div>
           <div class="announcement">
-            <p>欢迎来到非遗文化传承平台社区！</p>
+            <p>欢迎来到刺绣文化传承平台社区！</p>
             <p>在这里，您可以：</p>
             <ul>
-              <li>分享非遗文化知识</li>
+              <li>分享刺绣文化知识</li>
               <li>交流学习心得</li>
               <li>参与文化活动</li>
               <li>结识志同道合的朋友</li>
@@ -84,6 +97,28 @@
             <p>请遵守社区规则，共建和谐环境。</p>
           </div>
         </el-card>
+
+        <!-- 活跃用户模块（配合activeUsers数据） -->
+        <el-card class="sidebar-card" v-if="activeUsers.length > 0">
+          <div slot="header">
+            <span>活跃用户</span>
+          </div>
+          <ul class="user-list">
+            <li v-for="user in activeUsers" :key="user.id">
+              <div class="user-avatar">
+                <img src="https://ps.ssl.qhimg.com/sdmt/260_266_100/t0128dc245762fb1ec6.webp" alt="头像" width="40" height="40" class="avatar-img">
+              </div>
+              <div class="user-info">
+                <div class="username">{{ user.username }}</div>
+                <div class="user-stats">
+                  <span>发帖：{{ user.postCount || 0 }}</span>
+                  <span>评论：{{ user.commentCount || 0 }}</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </el-card>
+
       </el-col>
     </el-row>
   </div>
@@ -98,7 +133,8 @@ export default {
   data() {
     return {
       posts: [],
-      activeUsers: [],
+      hotTopics: [], // 新增：存储热门话题数据
+      activeUsers: [],// 活跃用户数据
       currentPage: 1,
       pageSize: 10,
       total: 0
@@ -115,6 +151,7 @@ export default {
   methods: {
     async loadPosts() {
       try {
+        this.$message('加载帖子列表中...')
         const response = await this.$http.get('/community', {
           params: {
             page: this.currentPage,
@@ -124,17 +161,35 @@ export default {
         this.posts = response.data.data.posts
         this.total = response.data.data.total
       } catch (error) {
+        console.error('加载帖子失败：', error)
         this.$message.error('加载帖子列表失败')
       }
     },
-    
+    // 加载热门话题
+    async loadHotTopics() {
+      try {
+        this.$message('加载热门话题中...')
+        const response = await this.$http.get('/community/hot-topics')
+        console.log('热门话题接口返回的数据：', response.data)
+        this.hotTopics = response.data.data?.topics || []
+        this.$message.closeAll()
+      } catch (error) {
+        console.error('加载热门话题失败原因：', error)
+        // this.$message.closeAll()
+        this.$message.error('加载热门话题失败，请稍后重试')
+      }
+    },
+    // 加载活跃用户
     async loadActiveUsers() {
-      // try {
-      //   const response = await this.$http.get('/community/users/active')
-      //   this.activeUsers = response.data.data
-      // } catch (error) {
-      //   this.$message.error('加载活跃用户失败')
-      // }
+    try {
+            this.$message('加载活跃用户中...')
+            const response = await this.$http.get('/community/users/active')
+            console.log('活跃用户接口返回：', response.data)
+            this.activeUsers = response.data.data || []
+          } catch (error) {
+            console.error('加载活跃用户失败：', error)
+            this.$message.error('加载活跃用户失败，请稍后重试')
+          }
     },
     async handleLike(post) {
       try {
@@ -143,11 +198,12 @@ export default {
           targetId: post.id
         })
         if (response.data.code === 200) {
-          post.liked = response.data.data.liked
-          post.likeCount = response.data.data.count
+          post.liked = response.data.data?.liked || false
+          post.likeCount = response.data.data?.count || post.likeCount
         }
       } catch (error) {
-        this.$message.error('操作失败')
+        console.error('点赞失败：', error)
+        this.$message.error('点赞操作失败，请稍后重试')
       }
     },
     handlePageChange(page) {
@@ -155,7 +211,7 @@ export default {
       this.loadPosts()
     },
     formatTime(time) {
-      return moment(time).format('MM-DD HH:mm')
+      return time ? moment(time).format('MM-DD HH:mm') : '未知时间'
     }
   }
 }

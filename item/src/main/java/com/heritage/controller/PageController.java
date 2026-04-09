@@ -57,7 +57,7 @@ public class PageController {
         // 获取最新活动
         model.addAttribute("activities", activityService.getLatestActivities(5));
 
-        // 获取非遗项目
+        // 获取刺绣项目
         model.addAttribute("heritageItems", heritageItemService.getLatestItems(6));
 
         return "index";
@@ -82,10 +82,10 @@ public class PageController {
             model.addAttribute("currentUser", user);
         }
 
-        // 获取非遗项目详情
+        // 获取刺绣项目详情
         HeritageItem item = heritageItemService.getById(id);
         if (item == null) {
-            throw new RuntimeException("非遗项目不存在");
+            throw new RuntimeException("刺绣项目不存在");
         }
         model.addAttribute("item", item);
 
@@ -108,11 +108,11 @@ public class PageController {
             model.addAttribute("currentUser", user);
         }
 
-        // 搜索非遗项目
+        // 搜索刺绣项目
         IPage<HeritageItem> pageResult = heritageItemService.searchItems(keyword, category, region, sort, page, 12);
 
         // 添加类别和地区列表
-        List<String> categories = Arrays.asList("传统技艺", "传统美术", "传统音乐", "传统舞蹈", "传统戏剧", "传统体育");
+        List<String> categories = Arrays.asList("苏绣（江苏苏州）","湘绣（湖南长沙）","粤绣（广东广州）","蜀绣（四川成都）");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         model.addAttribute("heritageItems", pageResult.getRecords());
@@ -203,7 +203,7 @@ public class PageController {
         IPage<Product> pageResult = productService.searchProducts(keyword, category, region, sort, page, 12);
 
         // 添加类别和地区列表
-        List<String> categories = Arrays.asList("工艺品", "家居饰品", "茶具", "首饰", "服饰", "文具");
+        List<String> categories = Arrays.asList("工艺品","服饰","日用品","家居饰品","手拿包", "香囊");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         model.addAttribute("products", pageResult.getRecords());

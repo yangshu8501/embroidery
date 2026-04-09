@@ -31,7 +31,7 @@
           </el-input>
         </el-form-item>
 
-        <!-- <el-form-item label="标签" prop="tags">
+        <el-form-item label="标签" prop="tags">
           <el-select
             v-model="postForm.tags"
             multiple
@@ -46,12 +46,12 @@
               :value="tag">
             </el-option>
           </el-select>
-        </el-form-item> -->
+        </el-form-item>
 
-        <!-- <el-form-item label="图片">
+        <el-form-item label="图片">
           <el-upload
             class="image-uploader"
-            action="/api/upload"
+            action="/admin/upload/image"
             :show-file-list="false"
             :on-success="handleImageSuccess"
             :before-upload="beforeImageUpload"
@@ -59,7 +59,28 @@
             <img v-if="postForm.image" :src="postForm.image" class="preview-image">
             <i v-else class="el-icon-plus image-uploader-icon"></i>
           </el-upload>
-        </el-form-item> -->
+        </el-form-item>
+
+        <!-- 新增：视频上传模块 -->
+        <el-form-item label="视频">
+          <el-upload
+            class="video-uploader"
+            action="/admin/upload/video"  
+            :show-file-list="false"     
+            :on-success="handleVideoSuccess"  
+            :before-upload="beforeVideoUpload" 
+            :headers="uploadHeaders">   <!-- 带token认证 -->
+            <!-- 视频预览/上传按钮 -->
+            <div v-if="postForm.video" class="video-preview">
+              <video :src="postForm.video" width="200" height="150" controls></video>
+            </div>
+            <div v-else class="video-uploader-icon">
+              <i class="el-icon-video-camera"></i>
+              <p>点击上传视频</p>
+            </div>
+          </el-upload>
+          <div class="upload-tip">支持mp4格式，文件不超过500MB</div>
+        </el-form-item>
 
         <el-form-item>
           <el-button type="primary" @click="handleSubmit" :loading="loading">发布</el-button>
@@ -96,7 +117,8 @@ export default {
         category: '',
         content: '',
         tags: [],
-        image: ''
+        image: '',
+        video:''
       },
       rules: {
         title: [
@@ -122,7 +144,7 @@ export default {
         { value: '其他', label: '其他' }
       ],
       commonTags: [
-        '非遗文化',
+        '刺绣文化',
         '传统工艺',
         '文化传承',
         '手工艺',
@@ -147,6 +169,7 @@ export default {
       try {
         await this.$refs.postForm.validate()
         this.loading = true
+        console.log('要发布的帖子数据：', this.postForm)
 
         const response = await this.$http.post('/community/posts', this.postForm)
         if (response.data.code === 200) {
@@ -168,16 +191,38 @@ export default {
     },
     beforeImageUpload(file) {
       const isImage = file.type.startsWith('image/')
-      const isLt2M = file.size / 1024 / 1024 < 2
+      const isLt10M = file.size / 1024 / 1024 < 10
 
       if (!isImage) {
         this.$message.error('只能上传图片文件!')
       }
-      if (!isLt2M) {
-        this.$message.error('图片大小不能超过 2MB!')
+      if (!isLt10M) {
+        this.$message.error('图片大小不能超过 10MB!')
       }
-      return isImage && isLt2M
+      return isImage && isLt10M
+    },
+    // 新增：视频上传成功回调
+    handleVideoSuccess(response) {
+      if (response.code === 200) {
+        this.postForm.video = response.data.url  // 把后端返回的视频地址存起来
+        this.$message.success('视频上传成功')
+      } else {
+        this.$message.error('视频上传失败')
+      }
+    },
+    // 新增：视频上传前校验
+    beforeVideoUpload(file) {
+    const isVideo = file.type.startsWith('video/')  
+    const isLt500M = file.size / 1024 / 1024 < 500 
+
+    if (!isVideo) {
+      this.$message.error('只能上传视频文件!')
     }
+    if (!isLt500M) {
+      this.$message.error('视频大小不能超过 500MB!') 
+    }
+    return isVideo && isLt500M  
+  }
   }
 }
 </script>
@@ -261,5 +306,45 @@ export default {
   color: #409EFF;
   font-weight: bold;
   margin-right: 8px;
+}
+
+/* 新增视频上传样式 */
+.video-uploader {
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  width: 200px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-uploader:hover {
+  border-color: #409EFF;
+}
+
+.video-uploader-icon {
+  text-align: center;
+  color: #8c939d;
+}
+
+.video-uploader-icon i {
+  font-size: 28px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.video-preview {
+  width: 200px;
+  height: 150px;
+}
+
+.upload-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #999;
 }
 </style> 

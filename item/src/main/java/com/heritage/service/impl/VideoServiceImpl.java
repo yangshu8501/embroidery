@@ -32,7 +32,7 @@ public class VideoServiceImpl extends ServiceImpl<VideoMapper, Video> implements
             wrapper.eq(Video::getCategory, category);
         }
         
-        // 非遗项目筛选
+        // 刺绣项目筛选
         if (StringUtils.hasText(heritageItem)) {
             wrapper.eq(Video::getHeritageItem, heritageItem);
         }
@@ -68,7 +68,7 @@ public class VideoServiceImpl extends ServiceImpl<VideoMapper, Video> implements
             wrapper.eq(Video::getCategory, category);
         }
 
-        // 非遗项目筛选
+        // 刺绣项目筛选
         if (StringUtils.hasText(heritageItem)) {
             wrapper.eq(Video::getHeritageItem, heritageItem);
         }

@@ -16,7 +16,7 @@ public class Video {
     private String description;
     private String coverImage;
     private String videoUrl;
-    private String heritageItem; // 关联的非遗项目
+    private String heritageItem; // 关联的刺绣项目
     private String inheritor; // 传承人
     private String category; // 视频类别
     private Integer duration; // 视频时长(秒)

@@ -1,6 +1,7 @@
 package com.heritage.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -64,6 +65,17 @@ public class HeritageItemServiceImpl extends ServiceImpl<HeritageItemMapper, Her
         
         return page(new Page<>(page, size), wrapper);
     }
+
+    @Override
+    public List<HeritageItem> getHotItems(Integer limit) {
+        // 构建查询条件：按浏览量降序，取前limit条
+        QueryWrapper<HeritageItem> queryWrapper = new QueryWrapper<>();
+        queryWrapper.orderByDesc("view_count") // 假设表中有view_count（浏览量）字段
+                   .last("LIMIT " + limit);    // 限制返回条数
+        
+        return this.list(queryWrapper);
+    }
+    
     @Override
     public IPage<HeritageItem> newSearchItems(String keyword, String category, String region, String sort, Integer page, Integer size,Long userId) {
         LambdaQueryWrapper<HeritageItem> wrapper = new LambdaQueryWrapper<>();

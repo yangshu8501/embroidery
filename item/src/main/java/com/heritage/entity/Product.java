@@ -1,6 +1,7 @@
 package com.heritage.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
@@ -21,7 +22,8 @@ public class Product {
     private String images; // 图片列表，以逗号分隔
     private String details;
     private BigDecimal price;
-    private String heritageItem; // 关联的非遗项目
+    @TableField("heritage_item")
+    private String heritageItem; // 关联的刺绣项目
     private String inheritor; // 制作传承人
     private String materials; // 材料工艺
     private Integer stock;

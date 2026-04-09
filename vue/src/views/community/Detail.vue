@@ -23,6 +23,16 @@
                 <span><i class="el-icon-view"></i> {{ post.viewCount }}</span>
                 <span><i class="el-icon-chat-dot-round"></i> {{ post.replyCount }}</span>
               </span>
+              <!-- 删除帖子按钮（仅作者可见） -->
+               <el-button 
+                v-if="user && user.id === post.authorId" 
+                type="text" 
+                icon="el-icon-delete" 
+                style="color: #F56C6C;"
+                @click="confirmDeletePost"
+              >
+                删除帖子
+              </el-button>
             </div>
           </div>
 
@@ -36,6 +46,22 @@
           </div>
 
           <div class="post-content" v-html="post.content"></div>
+
+          <!-- 帖子图片展示 -->
+          <div v-if="post.image" class="post-image" style="margin: 20px 0;">
+            <img :src="post.image" 
+                alt="帖子图片" 
+                style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+          </div>
+
+          <!-- 帖子视频展示 -->
+          <div v-if="post.video" class="post-video" style="margin: 20px 0;">
+            <video :src="post.video" 
+                  controls 
+                  style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+              您的浏览器不支持视频播放
+            </video>
+          </div>
 
           <div class="post-footer">
             <div class="post-actions">
@@ -87,9 +113,20 @@
               </div>
               <div class="comment-content">{{ comment.content }}</div>
               <div class="comment-footer">
-                <!-- <el-button type="text" @click="showReplyModal(comment)">
+                <!-- 删除评论按钮（仅作者可见） -->
+                <el-button 
+                  v-if="user && user.id === comment.authorId" 
+                  type="text" 
+                  icon="el-icon-delete" 
+                  style="color: #F56C6C;"
+                  @click="confirmDeleteComment(comment.id)"
+                >
+                  删除
+                </el-button>
+
+                <el-button type="text" @click="showReplyModal(comment)">
                   <i class="el-icon-chat-dot-round"></i> 回复
-                </el-button> -->
+                </el-button>
                 <el-button type="text"
                            :class="{ 'text-danger': comment.liked }"
                            @click="toggleLike('COMMENT', comment.id)">
@@ -116,6 +153,17 @@
                     <span>{{ reply.content }}</span>
                   </div>
                   <div class="reply-footer">
+                    <!-- 删除回复按钮（仅作者可见） -->
+                    <el-button 
+                      v-if="user && user.id === reply.authorId" 
+                      type="text" 
+                      icon="el-icon-delete" 
+                      style="color: #F56C6C;"
+                      @click="confirmDeleteComment(reply.id)"
+                    >
+                      删除
+                    </el-button>
+
                     <el-button type="text" @click="showReplyModal(reply)">
                       <i class="el-icon-chat-dot-round"></i> 回复
                     </el-button>
@@ -296,6 +344,54 @@ export default {
     },
     scrollToComment() {
       document.getElementById('comment-section').scrollIntoView({ behavior: 'smooth' })
+    },
+    // 确认删除帖子
+    async confirmDeletePost() {
+      this.$confirm('确定要删除该帖子吗？删除后不可恢复！', '警告', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          // 调用后端删除帖子接口（传帖子ID + 当前用户ID）
+          await this.$http.delete(`/admin/community/posts/${this.post.id}`, {
+            params: {
+              userId: this.user.id
+            }
+          });
+          this.$message.success('帖子删除成功');
+          // 删除后跳回社区列表页
+          this.$router.push('/community');
+        } catch (error) {
+          this.$message.error(error.response.data.message || '删除失败');
+        }
+      }).catch(() => {
+        this.$message.info('已取消删除');
+      });
+    },
+    // 确认删除评论/回复
+    async confirmDeleteComment(commentId) {
+      this.$confirm('确定要删除该评论吗？删除后不可恢复！', '警告', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          // 调用后端删除评论接口（传评论ID + 当前用户ID）
+          await this.$http.delete(`/admin/community/comments/${commentId}`, {
+            params: {
+              userId: this.user.id
+            }
+          });
+          this.$message.success('评论删除成功');
+          // 重新加载评论列表
+          this.loadPost();
+        } catch (error) {
+          this.$message.error(error.response.data.message || '删除失败');
+        }
+      }).catch(() => {
+        this.$message.info('已取消删除');
+      });
     }
   }
 }
@@ -452,4 +548,4 @@ export default {
 .sidebar-tips li:last-child {
   border-bottom: none;
 }
-</style> 
+</style>

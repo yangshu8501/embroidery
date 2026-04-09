@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @Data
 @TableName("heritage_item")
 public class HeritageItem {
+
     @TableId(type = IdType.AUTO)
     private Long id;
     private String name;
@@ -22,9 +23,17 @@ public class HeritageItem {
     private Integer level;
     private Integer viewCount;
     private Integer favoriteCount;
+    private Long userId;
+    private String embroideryType;
+    private String regionFeature;
+    private String craftFeature;
+    private String culturalMeaning;
+    private String theme;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
-    private Long userId;
-} 
+
+}

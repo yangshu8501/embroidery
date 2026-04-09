@@ -2,6 +2,8 @@
   <div class="events-list">
     <div class="page-header">
       <h1>活动资讯</h1>
+
+      <!-- 搜索框 -->
       <el-input
         v-model="searchQuery"
         placeholder="搜索活动..."
@@ -10,6 +12,18 @@
         @clear="handleSearch"
         @keyup.enter.native="handleSearch">
       </el-input>
+    </div>
+
+    <!-- 发布活动按钮：只有传承人 aaa 可见 -->
+    <div class="publish-btn-wrapper" 
+         v-if="$store.state.user.username === 'aaa'">
+      <el-button type="primary" 
+                 size="medium" 
+                 @click="$router.push('/activity/publish')"
+                 class="publish-btn">
+        <i class="el-icon-plus"></i>
+        我要发布活动
+      </el-button>
     </div>
 
     <el-row :gutter="20">
@@ -71,19 +85,36 @@
                   @click="$router.push('/activities/' + activity.id)">
                   了解详情
                 </el-button>
+
+                <!-- ✅ 删除按钮：仅传承人 & 自己发布的活动可见 -->
+                <el-button 
+                  type="danger" 
+                  round 
+                  size="small"
+                  v-if="$store.state.user.username === 'aaa' && activity.userId === currentUserId"
+                  @click="deleteActivity(activity.id)">
+                  <i class="el-icon-delete"></i>
+                  删除
+                </el-button>
               </div>
             </div>
           </el-card>
         </div>
 
+        <!-- 空状态 -->
+        <div class="empty-state" v-if="activities.length === 0">
+          <el-empty description="暂无活动数据"></el-empty>
+        </div>
+
         <!-- 分页 -->
-        <div class="pagination">
+        <div class="pagination" v-if="total > 0">
           <el-pagination
             background
-            layout="prev, pager, next"
+            layout="prev, pager, next, total, sizes"
             :total="total"
             :page-size="pageSize"
             :current-page.sync="currentPage"
+            :page-sizes="[9, 18, 27]"
             @current-change="handlePageChange">
           </el-pagination>
         </div>
@@ -96,7 +127,7 @@
             <span>活动通知</span>
           </div>
           <div class="announcement">
-            <p>欢迎参加非遗活动！</p>
+            <p>欢迎参加刺绣活动！</p>
             <ul>
               <li>1.活动只允许报名未开始的</li>
               <li>2.如遇不可抗力因素导致活动无法正常进行,活动组织方将提前通知并协商调整方案</li>
@@ -126,32 +157,40 @@ export default {
       currentPage: 1,
       pageSize: 9,
       total: 0,
-      currentDate: new Date()
+      currentUserId: null,
     }
   },
   created() {
+    this.getCurrentUser()
     this.loadCategories()
     this.loadActivities()
   },
   methods: {
+    getCurrentUser() {
+      const user = this.$store.state.user
+      if (user) {
+        this.currentUserId = user.id
+      }
+    },
+
     async loadCategories() {
       try {
         const response = await this.$http.get('/activities/categories')
         this.categories = response.data.data.categories
-        console.log(this.categories);
-        
       } catch (error) {
         this.$message.error('加载活动类别失败')
       }
     },
+
     async loadActivities() {
       try {
         const response = await this.$http.get('/activities', {
           params: {
             page: this.currentPage,
+            size: this.pageSize,
             keyword: this.searchQuery,
             category: this.category,
-            status:  this.status.toString(),
+            status: this.status.toString(),
             sort: this.sort
           }
         })
@@ -161,6 +200,27 @@ export default {
         this.$message.error('加载活动列表失败')
       }
     },
+
+    // ✅ 删除活动（最终正确接口）
+    async deleteActivity(id) {
+      this.$confirm('确定要删除该活动吗？删除后无法恢复', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }).then(async () => {
+        try {
+          // ✅ 正确删除接口地址
+          await this.$http.delete(`/activities/${id}`)
+          this.$message.success('删除成功')
+          this.loadActivities()
+        } catch (e) {
+          this.$message.error('删除失败')
+        }
+      }).catch(() => {
+        this.$message.info('已取消')
+      })
+    },
+
     handleSearch() {
       this.currentPage = 1
       this.loadActivities()
@@ -194,17 +254,30 @@ export default {
       }
       return statusMap[status] || ''
     },
-    hasEventOnDate(date) {
-      return this.activities.some(activity => {
-        const eventDate = moment(activity.startTime).format('YYYY-MM-DD')
-        return eventDate === moment(date).format('YYYY-MM-DD')
-      })
-    }
   }
 }
 </script>
 
 <style scoped>
+.publish-btn-wrapper {
+  text-align: right;
+  margin: 0 0 20px 0;
+}
+.publish-btn {
+  background: linear-gradient(135deg, #d4a373 0%, #b08968 100%);
+  border: none;
+  border-radius: 20px;
+  color: #fff;
+  padding: 8px 18px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(212, 163, 115, 0.3);
+}
+.publish-btn:hover {
+  background: linear-gradient(135deg, #c19a6b 0%, #9c7c5e 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(212, 163, 115, 0.4);
+}
+
 .events-list {
   max-width: 1200px;
   margin: 0 auto;
@@ -287,15 +360,12 @@ export default {
 .event-status.upcoming {
   background-color: #409EFF;
 }
-
 .event-status.ongoing {
   background-color: #67C23A;
 }
-
 .event-status.ended {
   background-color: #909399;
 }
-
 .event-status.cancelled {
   background-color: #F56C6C;
 }
@@ -330,7 +400,8 @@ export default {
 
 .event-footer {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   border-top: 1px solid #eee;
   padding-top: 15px;
 }
@@ -344,20 +415,8 @@ export default {
   margin-bottom: 20px;
 }
 
-.calendar-cell {
-  position: relative;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.empty-state {
+  padding: 60px 0;
+  text-align: center;
 }
-
-.event-dot {
-  width: 6px;
-  height: 6px;
-  background-color: #409EFF;
-  border-radius: 50%;
-  margin-top: 4px;
-}
-</style> 
+</style>

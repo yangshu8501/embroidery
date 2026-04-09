@@ -49,30 +49,27 @@ public class UserController {
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody LoginRequest loginRequest) {
         try {
-            // 创建认证token
+            // 1. 认证用户名密码
             UsernamePasswordAuthenticationToken authToken =
                     new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword());
 
-            // 认证
             Authentication authentication = authenticationManager.authenticate(authToken);
-
-            // 保存认证信息
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            // 获取用户信息
-            User user = userService.getUserByUsernameRadio(loginRequest.getUsername(),loginRequest.getRadio());
-            if (user == null){
-                return Result.error(401, "用户角色错误！");
+            // 2. 直接根据用户名获取用户（不再强制校验radio）
+            User user = userService.getUserByUsername(loginRequest.getUsername());
+            if (user == null) {
+                return Result.error(401, "用户不存在");
             }
-            // 生成JWT token
+
+            // 3. 生成JWT
             String token = Jwts.builder()
                     .setSubject(user.getUsername())
                     .setIssuedAt(new Date())
-                    .setExpiration(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000)) // 24小时过期
+                    .setExpiration(new Date(System.currentTimeMillis() + 24 * 60 * 60 * 1000))
                     .signWith(SignatureAlgorithm.HS256, jwtSecret)
                     .compact();
 
-            // 返回用户信息和token
             Map<String, Object> result = new HashMap<>();
             result.put("user", user);
             result.put("token", token);

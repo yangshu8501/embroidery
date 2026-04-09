@@ -86,7 +86,7 @@ public class AdminInheritorsController {
             return Result.error(2025, "地区不能为空");
         }
         if (inheritor.getHeritageItem() == null || inheritor.getHeritageItem().trim().isEmpty()) {
-            return Result.error(2025, "非遗项目不能为空");
+            return Result.error(2025, "刺绣项目不能为空");
         }
         if (inheritor.getTitle() == null || inheritor.getTitle().trim().isEmpty()) {
             return Result.error(2025, "称号不能为空");
@@ -126,7 +126,7 @@ public class AdminInheritorsController {
             return Result.error(2025, "地区不能为空");
         }
         if (inheritor.getHeritageItem() == null || inheritor.getHeritageItem().trim().isEmpty()) {
-            return Result.error(2025, "非遗项目不能为空");
+            return Result.error(2025, "刺绣项目不能为空");
         }
         if (inheritor.getTitle() == null || inheritor.getTitle().trim().isEmpty()) {
             return Result.error(2025, "称号不能为空");

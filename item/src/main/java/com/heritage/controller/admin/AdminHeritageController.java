@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * 管理端接口
- * 非遗项目
+ * 刺绣项目
  */
 @RestController
 @RequestMapping("/admin")
@@ -28,7 +28,7 @@ public class AdminHeritageController {
     @Autowired
     private HeritageItemService heritageItemService;
 
-    // 非遗项目列表
+    // 刺绣项目列表
     @GetMapping("/heritage")
     public Result<Map<String, Object>> getHeritageList(
             @RequestParam(required = false) String keyword,
@@ -38,7 +38,7 @@ public class AdminHeritageController {
             @RequestParam(defaultValue = "1") Integer page,
             @RequestParam(defaultValue = "1") Long userId) {
         IPage<HeritageItem> pageResult = heritageItemService.newSearchItems(keyword, category, region, sort, page, 12,userId);
-        List<String> categories = Arrays.asList("传统技艺", "传统美术", "传统音乐", "传统舞蹈", "传统戏剧", "传统体育");
+        List<String> categories = Arrays.asList("苏绣（江苏苏州）","湘绣（湖南长沙）","粤绣（广东广州）","蜀绣（四川成都）");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
         Map<String, Object> data = new HashMap<>();
         data.put("items", pageResult.getRecords());
@@ -50,17 +50,17 @@ public class AdminHeritageController {
         return Result.success(data);
     }
 
-    // 非遗项目详情
+    // 刺绣项目详情
     @GetMapping("/heritage/{id}")
     public Result<HeritageItem> getHeritageDetail(@PathVariable Long id) {
         HeritageItem item = heritageItemService.getById(id);
         if (item == null) {
-            return Result.error(404, "非遗项目不存在");
+            return Result.error(404, "刺绣项目不存在");
         }
         return Result.success(item);
     }
 
-    // 添加非遗项目
+    // 添加刺绣项目
     @PostMapping("/heritage/add")
     public Result<?> addHeritage(@RequestBody HeritageItem item) {
         // 参数校验
@@ -87,13 +87,13 @@ public class AdminHeritageController {
         return success ? Result.success("添加成功") : Result.error(500, "添加失败");
     }
 
-    // 更新非遗项目
+    // 更新刺绣项目
     @PutMapping("/heritage/{id}")
     public Result<?> updateHeritage(@PathVariable Long id, @RequestBody HeritageItem item) {
         // 检查是否存在
         HeritageItem existingItem = heritageItemService.getById(id);
         if (existingItem == null) {
-            return Result.error(404, "非遗项目不存在");
+            return Result.error(404, "刺绣项目不存在");
         }
 
         // 参数校验
@@ -123,12 +123,12 @@ public class AdminHeritageController {
         return success ? Result.success("更新成功") : Result.error(500, "更新失败");
     }
 
-    // 删除非遗项目
+    // 删除刺绣项目
     @DeleteMapping("/heritage/{id}")
     public Result<?> deleteHeritage(@PathVariable Long id) {
         HeritageItem item = heritageItemService.getById(id);
         if (item == null) {
-            return Result.error(404, "非遗项目不存在");
+            return Result.error(404, "刺绣项目不存在");
         }
 
         boolean success = heritageItemService.removeById(id);

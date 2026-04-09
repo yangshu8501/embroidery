@@ -1,5 +1,6 @@
 package com.heritage.controller.admin;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.heritage.common.Result;
 import com.heritage.entity.Product;
@@ -25,6 +26,17 @@ public class AdminProductOrderController {
     @Autowired
     private ProductOrderService productOrderService;
 
+    // 新增：我的订单接口
+    @GetMapping("/my")
+    public Result<List<ProductOrder>> getMyOrders(@RequestParam Long userId) {
+        List<ProductOrder> myOrders = productOrderService.list(
+            new LambdaQueryWrapper<ProductOrder>()
+                .eq(ProductOrder::getUserId, userId)
+                .orderByDesc(ProductOrder::getCreateTime)
+        );
+        return Result.success(myOrders);
+    }
+
     // 产品列表
     @GetMapping("/products")
     public Result<Map<String, Object>> getProductList(
@@ -36,7 +48,7 @@ public class AdminProductOrderController {
             @RequestParam(defaultValue = "12") Integer pageSize) {
 
         IPage<ProductOrder> pageResult = productOrderService.searchAdminProducts(keyword, category, region, sort, page, pageSize);
-        List<String> categories = Arrays.asList("工艺品", "家居饰品", "茶具", "首饰", "服饰", "文具");
+        List<String> categories = Arrays.asList("工艺品","服饰","日用品","家居饰品","手拿包", "香囊");
         List<String> regions = Arrays.asList("华北地区", "东北地区", "华东地区", "中南地区", "西南地区", "西北地区");
 
         Map<String, Object> data = new HashMap<>();
@@ -77,7 +89,7 @@ public class AdminProductOrderController {
             return Result.error(400, "产品地区不能为空");
         }
         if (product.getHeritageItem() == null || product.getHeritageItem().trim().isEmpty()) {
-            return Result.error(400, "非遗项目不能为空");
+            return Result.error(400, "刺绣项目不能为空");
         }
 
         boolean success = productOrderService.save(product);
@@ -103,7 +115,7 @@ public class AdminProductOrderController {
             return Result.error(400, "产品地区不能为空");
         }
         if (product.getHeritageItem() == null || product.getHeritageItem().trim().isEmpty()) {
-            return Result.error(400, "非遗项目不能为空");
+            return Result.error(400, "刺绣项目不能为空");
         }
 
         product.setId(id);
